@@ -33,7 +33,7 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
       formattedNumber = '62' + formattedNumber;
     }
 
-    const message = `Halo Bapak/Ibu ${nasabah.nama}, perkenalkan saya dari Tim Sales. Apakah ada waktu sebentar untuk berdiskusi mengenai penawaran kami?`;
+    const message = `Halo Bapak/Ibu ${nasabah.nama}, perkenalkan saya dari Tim Sales Bank ABC. Apakah ada waktu sebentar untuk berdiskusi mengenai penawaran kami?`;
     window.open(`https://wa.me/${formattedNumber}?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -133,20 +133,11 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
                       
                       {/* Tombol Telepon Biasa */}
                       <button 
-                        onClick={() => window.open(`tel:${nasabah.telepon}`)} 
+                        onClick={() => handleWhatsApp(nasabah)} 
                         className="p-2 text-[#184b86] hover:bg-blue-50 rounded-lg transition-colors" 
                         title="Telepon Biasa"
                       >
                         <Phone className="w-4 h-4" />
-                      </button>
-                      
-                      {/* Tombol WhatsApp*/}
-                      <button 
-                        onClick={() => handleWhatsApp(nasabah)} 
-                        className="p-2 text-[#25D366] hover:bg-green-50 rounded-lg transition-colors" 
-                        title="WhatsApp"
-                      >
-                        <MessageCircle className="w-4 h-4" />
                       </button>
                     </div>
                   </td>
@@ -209,18 +200,10 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
                 
                 {/* Tombol Telepon Biasa */}
                 <button 
-                  onClick={() => window.open(`tel:${nasabah.telepon}`)} 
+                  onClick={() => handleWhatsApp(nasabah)} 
                   className="px-3 py-2 text-[#184b86] bg-white border border-slate-200 hover:bg-blue-50 rounded-lg transition-colors"
                 >
                   <Phone className="w-5 h-5" />
-                </button>
-                
-                {/* Tombol WhatsApp (Icon Phone Hijau) */}
-                <button 
-                  onClick={() => handleWhatsApp(nasabah)} 
-                  className="px-3 py-2 text-[#25D366] bg-white border border-slate-200 hover:bg-green-50 rounded-lg transition-colors"
-                >
-                  <MessageCircle className="w-5 h-5" />
                 </button>
               </div>
             </div>
