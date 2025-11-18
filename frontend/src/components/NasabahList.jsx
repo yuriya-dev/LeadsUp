@@ -57,9 +57,7 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Nama</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Telepon</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Pekerjaan</th>
-              {/* REVISI: Status SELALU muncul */}
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
-              {/* REVISI: Jika dashboard, tampilkan kolom ekstra untuk tanggal */}
               {variant === 'dashboard' && (
                 <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Terakhir Kontak</th>
               )}
@@ -131,7 +129,6 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
                         <FileText className="w-4 h-4" />
                       </button>
                       
-                      {/* Tombol Telepon Biasa */}
                       <button 
                         onClick={() => handleWhatsApp(nasabah)} 
                         className="p-2 text-[#184b86] hover:bg-blue-50 rounded-lg transition-colors" 
@@ -167,7 +164,6 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border ${priorityBadge.class}`}>
                       {priorityBadge.label}
                     </span>
-                    {/* Status juga selalu muncul di mobile */}
                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border ${statusBadge.class}`}>
                       {statusBadge.label}
                     </span>
@@ -198,7 +194,6 @@ const NasabahList = ({ data, onViewDetail, onAction, variant = 'default' }) => {
                   <FileText className="w-4 h-4" /> Aksi
                 </button>
                 
-                {/* Tombol Telepon Biasa */}
                 <button 
                   onClick={() => handleWhatsApp(nasabah)} 
                   className="px-3 py-2 text-[#184b86] bg-white border border-slate-200 hover:bg-blue-50 rounded-lg transition-colors"
