@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Search, Filter, ArrowUpDown, Phone, FileText, Eye, User, X, Briefcase, MapPin, Heart, Calendar } from 'lucide-react';
+import { Search, Filter, ArrowUpDown, Phone, FileText, Eye, User, X, Briefcase, MapPin, Heart, Calendar, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { mockNasabah } from '../data/mockData';
-
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 // Modal Detail Nasabah
 import DetailModal from '../components/modal/DetailModal';
 // Modal Aksi Nasabah
@@ -85,6 +86,71 @@ const NasabahPage = () => {
     }
   };
 
+  const downloadPDF = () => {
+    // Filter nasabah yang tertarik melakukan deposito
+    const interestedNasabah = mockNasabah.filter(n => n.ketertarikan === 'tertarik');
+    
+    // Create PDF document
+    const doc = new jsPDF();
+    
+    // Add title
+    doc.setFontSize(18);
+    doc.setTextColor(24, 75, 134); // #184b86
+    doc.text('Data Leads Tertarik Deposito', doc.internal.pageSize.getWidth() / 2, 20, { align: 'center' });
+    
+    // Add subtitle with total count
+    doc.setFontSize(10);
+    doc.setTextColor(102, 102, 102); // #666
+    doc.text(`Total: ${interestedNasabah.length} nasabah`, doc.internal.pageSize.getWidth() / 2, 28, { align: 'center' });
+    
+    // Prepare table data
+    const tableData = interestedNasabah.map((nasabah, index) => [
+      index + 1,
+      nasabah.nama,
+      nasabah.telepon,
+      nasabah.pekerjaan,
+      nasabah.domisili,
+      nasabah.statusKontak,
+      nasabah.prioritas,
+      nasabah.catatan || '-'
+    ]);
+    
+    // Add table
+    autoTable(doc, {
+      head: [['No', 'Nama', 'Telepon', 'Pekerjaan', 'Domisili', 'Status Kontak', 'Prioritas', 'Catatan']],
+      body: tableData,
+      startY: 35,
+      styles: {
+        fontSize: 8,
+        cellPadding: 3
+      },
+      headStyles: {
+        fillColor: [24, 75, 134], // #184b86
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [249, 249, 249]
+      }
+    });
+    
+    // Add footer with date
+    const finalY = (doc).lastAutoTable.finalY || 40;
+    doc.setFontSize(8);
+    doc.setTextColor(102, 102, 102);
+    const dateText = `Dicetak pada: ${new Date().toLocaleDateString('id-ID', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })}`;
+    doc.text(dateText, doc.internal.pageSize.getWidth() / 2, finalY + 10, { align: 'center' });
+    
+    // Save the PDF
+    doc.save(`leads-tertarik-deposito-${new Date().toISOString().split('T')[0]}.pdf`);
+  };
+
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
       {/* Backdrop for mobile dropdowns */}
@@ -118,6 +184,17 @@ const NasabahPage = () => {
             />
           </div>
           <div className="flex gap-2">
+            <button 
+              onClick={downloadPDF}
+              className="flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 text-white rounded-xl shadow-sm transition-colors"
+              style={{ background: '#184b86' }}
+              onMouseEnter={(e) => e.currentTarget.style.background = '#0f3a6b'}
+              onMouseLeave={(e) => e.currentTarget.style.background = '#184b86'}
+              title="Download PDF Leads Tertarik"
+            >
+              <Download className="w-4 h-4" />
+              <span className="font-medium text-sm sm:text-base hidden sm:inline">PDF</span>
+            </button>
             <div className="relative flex-1 sm:flex-none">
             <button 
               onClick={() => {
@@ -208,42 +285,42 @@ const NasabahPage = () => {
                     <X className="w-5 h-5" />
                   </button>
                 </div>
-                <button
-                  onClick={() => {
-                    setSortBy('nama');
-                    setSortOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                    sortBy === 'nama' ? 'font-medium' : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                  style={sortBy === 'nama' ? { background: '#e3f2fd', color: '#184b86' } : {}}
-                >
-                  Nama
-                </button>
-                <button
-                  onClick={() => {
-                    setSortBy('prioritas');
-                    setSortOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                    sortBy === 'prioritas' ? 'font-medium' : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                  style={sortBy === 'prioritas' ? { background: '#e3f2fd', color: '#184b86' } : {}}
-                >
-                  Prioritas
-                </button>
-                <button
-                  onClick={() => {
-                    setSortBy('umur');
-                    setSortOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
-                    sortBy === 'umur' ? 'font-medium' : 'text-slate-700 hover:bg-slate-100'
-                  }`}
-                  style={sortBy === 'umur' ? { background: '#e3f2fd', color: '#184b86' } : {}}
-                >
-                  Umur
-                </button>
+                  <button
+                    onClick={() => {
+                      setSortBy('nama');
+                      setSortOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                      sortBy === 'nama' ? 'font-medium' : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                    style={sortBy === 'nama' ? { background: '#e3f2fd', color: '#184b86' } : {}}
+                  >
+                    Nama
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSortBy('prioritas');
+                      setSortOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                      sortBy === 'prioritas' ? 'font-medium' : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                    style={sortBy === 'prioritas' ? { background: '#e3f2fd', color: '#184b86' } : {}}
+                  >
+                    Prioritas
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSortBy('umur');
+                      setSortOpen(false);
+                    }}
+                    className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${
+                      sortBy === 'umur' ? 'font-medium' : 'text-slate-700 hover:bg-slate-100'
+                    }`}
+                    style={sortBy === 'umur' ? { background: '#e3f2fd', color: '#184b86' } : {}}
+                  >
+                    Umur
+                  </button>
                 <div className="border-t border-slate-200 my-2"></div>
                 <button
                   onClick={() => {
