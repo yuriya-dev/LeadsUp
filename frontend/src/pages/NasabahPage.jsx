@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, Filter, ArrowUpDown, Phone, FileText, Eye, User, X, Briefcase, MapPin, Heart, Calendar, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { mockNasabah } from '../data/mockData';
+import Toast from '../components/Toast';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 // Modal Detail Nasabah
@@ -21,7 +22,7 @@ const NasabahPage = () => {
   const [filterPrioritas, setFilterPrioritas] = useState('all');
   const [filterPekerjaan, setFilterPekerjaan] = useState('all');
   const [sortOpen, setSortOpen] = useState(false);
-  const navigate = useNavigate();
+  const [showToast, setShowToast] = useState(false);
 
   const tabs = [
     { id: 'all', label: 'Semua', count: mockNasabah.length },
@@ -535,6 +536,15 @@ const NasabahPage = () => {
             setSelectedNasabah(null);
           }}
           nasabah={selectedNasabah}
+          onSaveSuccess={() => setShowToast(true)}
+        />
+
+        {/* Toast Notification */}
+        <Toast 
+          message="Data berhasil disimpan!"
+          isVisible={showToast}
+          onClose={() => setShowToast(false)}
+          duration={1000}
         />
       </div>
     </div>

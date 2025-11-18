@@ -1,7 +1,7 @@
 import React, {useState} from "react";
 import { X } from 'lucide-react';
 
-const ActionModal = ({ isOpen, onClose, nasabah }) => {
+const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
   const [formData, setFormData] = useState({
     ketertarikan: '',
     statusKontak: 'not-contacted',
@@ -23,7 +23,7 @@ const ActionModal = ({ isOpen, onClose, nasabah }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert('Data berhasil disimpan!');
+    onSaveSuccess();
     onClose();
   };
 
