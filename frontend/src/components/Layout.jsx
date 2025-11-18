@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -14,6 +14,16 @@ import {
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  
+  // Buat referensi untuk elemen 'main'
+  const mainContentRef = useRef(null);
+
+  // Reset scroll container 'main' setiap kali lokasi/URL berubah
+  useEffect(() => {
+    if (mainContentRef.current) {
+      mainContentRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
 
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
@@ -68,7 +78,6 @@ const Layout = () => {
 
         {/* Navigation */}
         <nav className="px-3 space-y-1">
-
           {navigationItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname.startsWith(item.path);
@@ -122,7 +131,10 @@ const Layout = () => {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-auto bg-slate-50 max-w-full">
+        <main 
+          ref={mainContentRef}
+          className="flex-1 overflow-auto bg-slate-50 max-w-full"
+        >
           <Outlet />
         </main>
       </div>
