@@ -1,40 +1,59 @@
 import React from 'react';
-import { Phone, X, User, Briefcase, MapPin, Heart, Calendar } from 'lucide-react'; 
-// Asumsi semua import Lucide sudah ada di file utama
+import { Phone, X, User, Briefcase, MapPin, Heart, Calendar, FileText, Activity } from 'lucide-react'; 
 
-// Memisahkan konfigurasi data untuk detail nasabah
+// Konfigurasi field dengan dukungan Fallback Key (snake_case vs camelCase)
 const DATA_CONFIG = [
+  // [BARU] SECTION: Hasil Interaksi Terakhir (Ditaruh paling atas)
+  {
+    header: 'Hasil Interaksi Terakhir',
+    fields: [
+      { icon: Activity, label: 'Status Kontak', key: 'status_kontak', fallback: 'statusKontak' },
+      { icon: Heart, label: 'Ketertarikan', key: 'ketertarikan' },
+      { icon: FileText, label: 'Catatan Sales', key: 'catatan' },
+    ]
+  },
   {
     header: 'Informasi Umum',
     fields: [
-      { icon: User, label: 'Nama Lengkap', key: 'nama', suffix: '' },
-      { icon: Phone, label: 'Nomor Telepon', key: 'telepon', suffix: '' },
+      { icon: User, label: 'Nama Lengkap', key: 'nama' },
+      { icon: Phone, label: 'Nomor Telepon', key: 'telepon' },
       { icon: Calendar, label: 'Umur', key: 'umur', suffix: ' tahun' },
-      { icon: User, label: 'Jenis Kelamin', key: 'jenisKelamin', suffix: '' },
+      { icon: User, label: 'Jenis Kelamin', key: 'jenis_kelamin', fallback: 'jenisKelamin' },
     ]
   },
   {
     header: 'Pekerjaan & Industri',
     fields: [
-      { icon: Briefcase, label: 'Pekerjaan', key: 'pekerjaan', suffix: '' },
-      { icon: Briefcase, label: 'Sektor Industri', key: 'sektorIndustri', suffix: '' },
+      { icon: Briefcase, label: 'Pekerjaan', key: 'pekerjaan' },
+      { icon: Briefcase, label: 'Sektor Industri', key: 'sektor_industri', fallback: 'sektorIndustri' },
     ]
   },
   {
     header: 'Informasi Penting',
     fields: [
-      { icon: Heart, label: 'Status Pernikahan', key: 'statusPernikahan', suffix: '' },
-      { icon: MapPin, label: 'Domisili', key: 'domisili', suffix: '' },
+      { icon: Heart, label: 'Status Pernikahan', key: 'status_pernikahan', fallback: 'statusPernikahan' },
+      { icon: MapPin, label: 'Domisili', key: 'domisili' },
     ]
   },
 ];
 
-
-// Komponen DetailModal yang sudah disingkat
 const DetailModal = ({ isOpen, onClose, nasabah }) => {
   if (!isOpen || !nasabah) return null;
 
   const ICON_COLOR = '#184b86';
+
+  // Helper untuk mengambil nilai dengan aman
+  const getValue = (item, field) => {
+    const val = item[field.key] || item[field.fallback];
+    if (val === null || val === undefined || val === '') return '-';
+    
+    // Format tampilan khusus untuk status agar lebih rapi (Title Case)
+    if (field.key === 'status_kontak' || field.key === 'ketertarikan') {
+        return val.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    }
+
+    return `${val}${field.suffix || ''}`;
+  };
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
@@ -53,11 +72,11 @@ const DetailModal = ({ isOpen, onClose, nasabah }) => {
           </button>
         </div>
 
-        {/* Content - Menggunakan MAP */}
+        {/* Content */}
         <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">
           {DATA_CONFIG.map((section, sectionIndex) => (
             <div key={sectionIndex}>
-              {/* Header Bagian (Informasi Umum, Pekerjaan, dll) */}
+              {/* Header Bagian */}
               <h3 className="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wide mb-3 sm:mb-4">
                 {section.header}
               </h3>
@@ -66,17 +85,19 @@ const DetailModal = ({ isOpen, onClose, nasabah }) => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
                 {section.fields.map((field, fieldIndex) => {
                   const Icon = field.icon;
+                  // Khusus catatan, kita buat full width jika di desktop agar terbaca jelas
+                  const isFullWidth = field.key === 'catatan';
+
                   return (
                     <div 
                       key={fieldIndex} 
-                      className="flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 bg-slate-50 rounded-lg"
+                      className={`flex items-start gap-2 sm:gap-3 p-2.5 sm:p-3 bg-slate-50 rounded-lg ${isFullWidth ? 'md:col-span-2' : ''}`}
                     >
                       <Icon className="w-4 h-4 sm:w-5 sm:h-5 mt-0.5 shrink-0" style={{ color: ICON_COLOR }} />
                       <div className="min-w-0">
                         <p className="text-xs text-slate-500 mb-1">{field.label}</p>
                         <p className="font-semibold text-sm sm:text-base text-slate-900 wrap-break-word">
-                          {nasabah[field.key]}
-                          {field.suffix}
+                          {getValue(nasabah, field)}
                         </p>
                       </div>
                     </div>
@@ -102,6 +123,3 @@ const DetailModal = ({ isOpen, onClose, nasabah }) => {
 };
 
 export default DetailModal;
-
-// Note: Anda harus memindahkan DATA_CONFIG ke luar komponen DetailModal 
-// (atau di atasnya) agar tidak dibuat ulang setiap kali render.

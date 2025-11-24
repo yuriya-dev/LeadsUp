@@ -58,11 +58,10 @@ export const ProfessionChart = ({ data }) => (
   </div>
 );
 
-// --- 4. Grafik Pie: Rejection Reasons ---
+// --- 4. Grafik Pie: Rejection/Interest Reasons ---
 export const RejectionChart = ({ data }) => (
   <div className="bg-white p-4 sm:p-6 rounded-xl shadow-lg border border-slate-200">
-    <h2 className="text-base sm:text-lg font-bold text-slate-800 mb-3 sm:mb-4">Alasan Nasabah Menolak</h2>
-    <p className="text-xs sm:text-sm text-slate-600 mb-3 sm:mb-4">Kategori alasan saat sales menelepon</p>
+    {/* Judul bisa dinamis atau diatur parent, di sini kita biarkan default atau kosong jika parent menghandle */}
     <div className="w-full h-64 sm:h-72">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
@@ -71,7 +70,10 @@ export const RejectionChart = ({ data }) => (
             cx="50%"
             cy="45%"
             labelLine={false}
-            label={({ value }) => `${value}%`}
+            // PERBAIKAN DI SINI:
+            // Sebelumnya: label={({ value }) => `${value}%`} <- Ini salah karena menampilkan jumlah data (count)
+            // Sekarang: Menggunakan 'percent' yang dihitung otomatis oleh Recharts
+            label={({ percent }) => `${(percent * 100).toFixed(1)}%`}
             outerRadius={window.innerWidth < 640 ? 60 : 80}
             fill="#8884d8"
             dataKey="value"
@@ -80,7 +82,10 @@ export const RejectionChart = ({ data }) => (
               <Cell key={`cell-${index}`} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip contentStyle={{ fontSize: '12px' }} />
+          <Tooltip 
+            contentStyle={{ fontSize: '12px' }} 
+            formatter={(value, name) => [value + " Leads", name]} // Tooltip menampilkan jumlah asli
+          />
           <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: '10px' }} />
         </PieChart>
       </ResponsiveContainer>

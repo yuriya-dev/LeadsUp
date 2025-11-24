@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Users, 
@@ -8,22 +8,50 @@ import {
   LogOut,
   Menu,
   X,
-  Building2
+  Building2,
+  User // [BARU] Import icon User
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import ConfirmationModal from './modal/ConfirmationModal'; 
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
+  // Ambil objek 'user' dari context
+  const { logout, user } = useAuth();
   
-  // Buat referensi untuk elemen 'main'
+  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  
   const mainContentRef = useRef(null);
 
-  // Reset scroll container 'main' setiap kali lokasi/URL berubah
+  // --- LOGIKA DATA USER DINAMIS ---
+  // Ambil data dari metadata Supabase Auth
+  const displayName = user?.user_metadata?.full_name || 'Sales User';
+  const displayEmail = user?.email || 'sales@bank.com';
+  // Gunakan avatar dari metadata jika ada, set null jika tidak ada (agar fallback ke icon)
+  const displayAvatar = user?.user_metadata?.avatar_url || null;
+
   useEffect(() => {
     if (mainContentRef.current) {
       mainContentRef.current.scrollTop = 0;
     }
   }, [location.pathname]);
+
+  const handleLogoutClick = () => {
+    setIsLogoutModalOpen(true);
+  };
+
+  const handleConfirmLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      await logout();
+    } catch (error) {
+      console.error("Gagal logout:", error);
+      setIsLoggingOut(false);
+      setIsLogoutModalOpen(false);
+    }
+  };
 
   const navigationItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
@@ -36,7 +64,7 @@ const Layout = () => {
     <div className="flex h-screen overflow-hidden bg-slate-50 max-w-full">
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform duration-300 lg:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        {/* Logo BCA di paling atas */}
+        {/* Logo BCA */}
         <div className="py-4">
           <div className="flex items-center justify-center">
             <img 
@@ -53,30 +81,37 @@ const Layout = () => {
           </div>
         </div>
 
-        {/* Garis Pemisah */}
         <div className="px-6">
           <div className="border-t border-slate-200"></div>
         </div>
 
-        {/* Profile Sales Section */}
+        {/* Profile Sales Section (DINAMIS) */}
         <div className="px-6 py-6">
           <div className="flex flex-col items-center text-center">
-            {/* Foto Profile */}
-            <div className="w-24 h-24 rounded-full overflow-hidden mb-4">
-              <img 
-                src="https://blog.amikom.ac.id/wp-content/uploads/2025/09/Prompt-Gemini-AI-Foto-Formal-Cara-Bikin-Pas-Foto-Potret-Resmi-dan-Hasil-Profesional-Tanpa-Studio-3.jpg" 
-                alt="Profile Sales" 
-                className="w-full h-full object-cover"
-              />
+            {/* Container Foto Profil */}
+            <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-slate-100 shadow-sm bg-slate-100 flex items-center justify-center">
+              {displayAvatar ? (
+                <img 
+                  src={displayAvatar} 
+                  alt="Profile Sales" 
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <User className="w-12 h-12 text-slate-400" />
+              )}
             </div>
-            {/* Nama Sales */}
-            <h3 className="text-base font-bold text-blue-900 mb-1">SALES NAME</h3>
-            {/* Email */}
-            <p className="text-xs text-slate-500">sales@bank.com</p>
+            
+            {/* Nama dari Database */}
+            <h3 className="text-base font-bold text-blue-900 mb-1 uppercase px-2 w-full truncate">
+              {displayName}
+            </h3>
+            {/* Email dari Database */}
+            <p className="text-xs text-slate-500 w-full truncate px-2" title={displayEmail}>
+              {displayEmail}
+            </p>
           </div>
         </div>
 
-        {/* Navigation */}
         <nav className="px-3 space-y-1">
           {navigationItems.map((item) => {
             const Icon = item.icon;
@@ -100,9 +135,11 @@ const Layout = () => {
           })}
         </nav>
 
-        {/* Logout Button */}
         <div className="absolute bottom-0 left-0 right-0 p-4">
-          <button className="flex items-center justify-center gap-3 w-full px-4 py-3 bg-white text-blue-900 border-2 border-blue-900 rounded-lg hover:bg-blue-50 transition-all duration-200 font-medium">
+          <button 
+            onClick={handleLogoutClick}
+            className="flex items-center justify-center gap-3 w-full px-4 py-3 bg-white text-blue-900 border-2 border-blue-900 rounded-lg hover:bg-blue-50 transition-all duration-200 font-medium"
+          >
             <LogOut className="w-5 h-5" />
             <span className="text-sm">Keluar</span>
           </button>
@@ -111,7 +148,6 @@ const Layout = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col lg:ml-64 min-w-0 max-w-full">
-        {/* Mobile Header */}
         <header className="lg:hidden bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
           <div className="flex items-center justify-between h-16 px-3 sm:px-4">
             <button
@@ -130,7 +166,6 @@ const Layout = () => {
           </div>
         </header>
 
-        {/* Page Content */}
         <main 
           ref={mainContentRef}
           className="flex-1 overflow-auto bg-slate-50 max-w-full"
@@ -139,13 +174,23 @@ const Layout = () => {
         </main>
       </div>
 
-      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div 
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
         />
       )}
+
+      <ConfirmationModal
+        isOpen={isLogoutModalOpen}
+        onClose={() => setIsLogoutModalOpen(false)}
+        onConfirm={handleConfirmLogout}
+        title="Konfirmasi Keluar"
+        message="Apakah Anda yakin ingin keluar dari aplikasi? Sesi Anda akan diakhiri."
+        type="danger"
+        confirmLabel="Ya, Keluar"
+        isLoading={isLoggingOut}
+      />
     </div>
   );
 };
