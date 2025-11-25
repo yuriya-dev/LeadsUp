@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { TrendingUp, Users, Target, Briefcase, Loader2 } from 'lucide-react';
-import leadService from '../services/leadService';
+import leadService from '../../services/leadService';
 
 // Import Komponen Pecahan
-import KPICard from '../components/analytics/KPICard';
+import KPICard from '../../components/analytics/KPICard';
 import { 
   MonthlyDepositsChart, 
   ConversionRateChart, 
   ProfessionChart, 
   RejectionChart 
-} from '../components/analytics/AnalyticsCharts';
+} from '../../components/analytics/AnalyticsCharts';
 
 const AnalyticsPage = () => {
   const [leadsData, setLeadsData] = useState([]);

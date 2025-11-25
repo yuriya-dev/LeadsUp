@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, RefreshCcw, Trash2, Search, Archive, Loader2, AlertTriangle } from 'lucide-react';
-import leadService from '../services/leadService';
-import Toast from '../components/Toast'; 
+import leadService from '../../services/leadService';
+import Toast from '../../components/Toast'; 
 
 // Komponen Modal Konfirmasi Internal
 const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, type = 'neutral', isLoading }) => {

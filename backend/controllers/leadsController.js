@@ -1,24 +1,134 @@
 const supabase = require('../config/supabaseClient');
+const logActivity = require('../utils/logger');
 
 const leadsController = {
-  // Ambil semua leads (aktif saja)
   getAllLeads: async (req, res) => {
     try {
-      const { data, error } = await supabase
+      const user = req.user;
+
+      let query = supabase
         .from('leads')
-        .select('*')
+        .select(`
+            *,
+            users (
+                name
+            )
+        `)
         .eq('is_archived', false)
         .order('created_at', { ascending: false });
 
-      if (error) throw error;
-      res.json(data);
+      // Filter Hak Akses
+      // Jika user BUKAN admin, hanya tampilkan leads yang ditugaskan padanya
+      if (user.role !== 'admin') {
+        query = query.eq('assigned_to', user.id);
+      }
+
+      const { data, error } = await query;
+
+      if (error) {
+          console.error("Supabase Query Error:", error);
+          throw error;
+      }
+      
+      const formattedData = data.map(lead => ({
+        ...lead,
+        sales_name: lead.users ? (Array.isArray(lead.users) ? lead.users[0]?.name : lead.users.name) : 'Belum Ditugaskan'
+      }));
+
+      res.json(formattedData);
     } catch (error) {
       console.error("Error getAllLeads:", error.message);
       res.status(500).json({ message: error.message });
     }
   },
+  
+  assignLeads: async (req, res) => {
+    const { leadIds, salesId } = req.body;
+    const adminUser = req.user; 
 
-  // --- [BARU] Ambil satu lead berdasarkan ID ---
+    if (!leadIds || leadIds.length === 0 || !salesId) {
+        return res.status(400).json({ message: "Data tidak lengkap" });
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('leads')
+        .update({ 
+            assigned_to: salesId,
+            updated_at: new Date().toISOString()
+        })
+        .in('id', leadIds)
+        .select();
+
+      if (error) throw error;
+
+      await logActivity(
+          adminUser?.id, 
+          adminUser?.email, 
+          'ASSIGN_LEAD', 
+          `Menugaskan ${data.length} leads ke Sales ID: ${salesId}`
+      );
+
+      res.json({ message: `Berhasil menugaskan ${data.length} leads.`, data });
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  importLeads: async (req, res) => {
+    const { leads } = req.body; 
+    const user = req.user;
+
+    if (!leads || !Array.isArray(leads) || leads.length === 0) {
+        return res.status(400).json({ message: "Data leads kosong atau format salah." });
+    }
+
+    try {
+      const formattedLeads = leads.map(lead => ({
+          // Field Wajib
+          nama: lead.nama,
+          telepon: lead.telepon,
+          
+          // Field Data Diri Lengkap (Ambil dari hasil parsing CSV)
+          umur: lead.umur ? parseInt(lead.umur) : null,
+          jenis_kelamin: lead.jenis_kelamin || '-',
+          pekerjaan: lead.pekerjaan || 'Lainnya',
+          sektor_industri: lead.sektor_industri || '-',
+          status_pernikahan: lead.status_pernikahan || '-',
+          domisili: lead.domisili || '-',
+          
+          // Field Sistem (Default)
+          prioritas: lead.prioritas ? lead.prioritas.toLowerCase() : 'medium',
+          probabilitas_ml: lead.probabilitas_ml ? parseInt(lead.probabilitas_ml) : 50,
+          saldo: lead.saldo ? parseFloat(lead.saldo) : 0,
+          status_kontak: 'not-contacted',
+          assigned_to: null,
+          is_archived: false,
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+      }));
+
+      const { data, error } = await supabase
+        .from('leads')
+        .insert(formattedLeads)
+        .select();
+
+      if (error) throw error;
+
+      await logActivity(
+          user?.id, 
+          user?.email, 
+          'IMPORT_LEADS', 
+          `Mengimport ${data.length} leads baru via CSV`
+      );
+
+      res.status(201).json({ message: `Berhasil mengimport ${data.length} leads.`, count: data.length });
+    } catch (error) {
+      console.error("Import Error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
+  },
+
   getLeadById: async (req, res) => {
     const { id } = req.params;
     try {
@@ -26,7 +136,7 @@ const leadsController = {
             .from('leads')
             .select('*')
             .eq('id', id)
-            .single(); // single() memastikan hanya 1 data yang kembali
+            .single();
 
         if (error) throw error;
         if (!data) return res.status(404).json({ message: "Lead tidak ditemukan" });
@@ -37,7 +147,6 @@ const leadsController = {
     }
   },
 
-  // Ambil leads yang diarsipkan
   getArchivedLeads: async (req, res) => {
     try {
       const { data, error } = await supabase
@@ -56,6 +165,7 @@ const leadsController = {
   updateLead: async (req, res) => {
     const { id } = req.params;
     const updates = req.body;
+    const user = req.user;
 
     try {
       const { data, error } = await supabase
@@ -65,6 +175,14 @@ const leadsController = {
         .select();
 
       if (error) throw error;
+
+      await logActivity(
+          user?.id, 
+          user?.email, 
+          'UPDATE_LEAD', 
+          `Mengupdate lead ID: ${id}`
+      );
+
       res.json(data[0]);
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -73,6 +191,8 @@ const leadsController = {
 
   archiveLead: async (req, res) => {
     const { id } = req.params;
+    const user = req.user;
+
     try {
       const { data, error } = await supabase
         .from('leads')
@@ -84,6 +204,9 @@ const leadsController = {
         .select();
 
       if (error) throw error;
+
+      await logActivity(user?.id, user?.email, 'ARCHIVE_LEAD', `Mengarsipkan lead ID: ${id}`);
+
       res.json({ message: 'Lead berhasil diarsipkan', data: data[0] });
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -92,6 +215,8 @@ const leadsController = {
 
   deleteLead: async (req, res) => {
     const { id } = req.params;
+    const user = req.user;
+
     try {
       const { error } = await supabase
         .from('leads')
@@ -99,6 +224,9 @@ const leadsController = {
         .eq('id', id);
 
       if (error) throw error;
+
+      await logActivity(user?.id, user?.email, 'DELETE_LEAD', `Menghapus permanen lead ID: ${id}`);
+
       res.json({ message: 'Lead dihapus permanen' });
     } catch (error) {
       res.status(500).json({ message: error.message });

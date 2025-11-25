@@ -7,9 +7,21 @@ const leadService = {
     return response.data;
   },
 
-  // [BARU] Ambil satu lead berdasarkan ID
+  // Ambil satu lead berdasarkan ID
   getLeadById: async (id) => {
     const response = await api.get(`/leads/${id}`);
+    return response.data;
+  },
+
+  //  Fungsi Import Leads
+  importLeads: async (leadsData) => {
+    const response = await api.post('/leads/import', { leads: leadsData });
+    return response.data;
+  },
+
+  // Tugaskan leads ke sales tertentu
+  assignLeads: async (leadIds, salesId) => {
+    const response = await api.post('/leads/assign', { leadIds, salesId });
     return response.data;
   },
 
@@ -35,7 +47,7 @@ const leadService = {
   deleteLead: async (id) => {
     const response = await api.delete(`/leads/${id}`);
     return response.data;
-  }
+  },
 };
 
 export default leadService;

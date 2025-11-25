@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, TrendingUp, Users, Clock, Target, Loader2 } from 'lucide-react';
-import leadService from '../services/leadService';
-import NasabahList from '../components/NasabahList';
-import DetailModal from '../components/modal/DetailModal';
-import ActionModal from '../components/modal/ActionModal';
+import leadService from '../../services/leadService';
+import NasabahList from '../../components/NasabahList';
+import DetailModal from '../../components/modal/DetailModal';
+import ActionModal from '../../components/modal/ActionModal';
 
 const DashboardPage = () => {
   const [leadsData, setLeadsData] = useState([]);
@@ -74,7 +74,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200">

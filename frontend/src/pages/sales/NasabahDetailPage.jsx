@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Phone, FileText, User, Briefcase, TrendingUp, Calendar, MessageSquare, Building2, Archive, Trash2, Loader2 } from 'lucide-react';
-import leadService from '../services/leadService'; // Import Service
+import leadService from '../../services/leadService';
 
 const NasabahDetailPage = () => {
   const { id } = useParams();

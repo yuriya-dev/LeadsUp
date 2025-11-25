@@ -2,13 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { Search, Filter, ArrowUpDown, Phone, FileText, Eye, User, X, Briefcase, MapPin, Heart, Calendar, Download, Archive, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 // Ganti import mockData dengan service
-import leadService from '../services/leadService';
-import NasabahList from '../components/NasabahList';
-import Toast from '../components/Toast';
+import leadService from '../../services/leadService';
+import NasabahList from '../../components/NasabahList';
+import Toast from '../../components/Toast';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
-import DetailModal from '../components/modal/DetailModal';
-import ActionModal from '../components/modal/ActionModal';
+import DetailModal from '../../components/modal/DetailModal';
+import ActionModal from '../../components/modal/ActionModal';
 
 const NasabahPage = () => {
   // --- STATE ---

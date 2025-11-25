@@ -3,7 +3,7 @@ import { Phone, X, User, Briefcase, MapPin, Heart, Calendar, FileText, Activity 
 
 // Konfigurasi field dengan dukungan Fallback Key (snake_case vs camelCase)
 const DATA_CONFIG = [
-  // [BARU] SECTION: Hasil Interaksi Terakhir (Ditaruh paling atas)
+  // SECTION: Hasil Interaksi Terakhir
   {
     header: 'Hasil Interaksi Terakhir',
     fields: [
@@ -44,11 +44,18 @@ const DetailModal = ({ isOpen, onClose, nasabah }) => {
 
   // Helper untuk mengambil nilai dengan aman
   const getValue = (item, field) => {
-    const val = item[field.key] || item[field.fallback];
-    if (val === null || val === undefined || val === '') return '-';
+    let val = item[field.key] || item[field.fallback];
+    
+    // [PERBAIKAN] Handle nilai kosong agar lebih deskriptif
+    if (val === null || val === undefined || val === '') {
+        if (field.key === 'ketertarikan') return 'Belum Ditentukan';
+        if (field.key === 'catatan') return 'Belum ada catatan sales.';
+        return '-';
+    }
     
     // Format tampilan khusus untuk status agar lebih rapi (Title Case)
     if (field.key === 'status_kontak' || field.key === 'ketertarikan') {
+        // Ganti dash dengan spasi dan kapitalkan huruf awal
         return val.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     }
 

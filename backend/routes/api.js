@@ -1,7 +1,11 @@
 const express = require('express');
 const router = express.Router();
+
 const authController = require('../controllers/authController');
 const leadsController = require('../controllers/leadsController');
+const userController = require('../controllers/userController');
+const adminController = require('../controllers/adminController');
+
 const authenticateToken = require('../middleware/authMiddleware');
 
 // --- Auth Routes ---
@@ -11,11 +15,22 @@ router.post('/auth/login', authController.login);
 // --- Leads Routes (Protected) ---
 router.get('/leads', authenticateToken, leadsController.getAllLeads);
 router.get('/leads/archived', authenticateToken, leadsController.getArchivedLeads);
-// Route untuk detail nasabah
 router.get('/leads/:id', authenticateToken, leadsController.getLeadById); 
-
 router.patch('/leads/:id', authenticateToken, leadsController.updateLead);
 router.patch('/leads/:id/archive', authenticateToken, leadsController.archiveLead);
 router.delete('/leads/:id', authenticateToken, leadsController.deleteLead);
+router.post('/leads/assign', authenticateToken, leadsController.assignLeads);
+router.post('/leads/import', authenticateToken, leadsController.importLeads);
+
+// --- User Management ---
+router.get('/users', authenticateToken, userController.getAllUsers);
+router.post('/users', authenticateToken, userController.createUser);
+router.patch('/users/:id', authenticateToken, userController.updateUser);
+router.delete('/users/:id', authenticateToken, userController.deleteUser);
+
+// --- [BARU] Admin Dashboard Routes ---
+router.get('/admin/stats', authenticateToken, adminController.getDashboardStats);
+router.get('/admin/performance', authenticateToken, adminController.getTeamPerformance);
+router.get('/admin/audit-logs', authenticateToken, adminController.getAuditLogs);
 
 module.exports = router;
