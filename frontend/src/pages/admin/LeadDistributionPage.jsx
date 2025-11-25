@@ -167,7 +167,7 @@ const LeadDistributionPage = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 gap-4">
         <div>
             <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Distribusi Leads</h1>

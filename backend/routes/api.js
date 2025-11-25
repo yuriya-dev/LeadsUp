@@ -34,6 +34,8 @@ router.delete('/users/:id', authenticateToken, userController.deleteUser);
 router.get('/admin/stats', authenticateToken, adminController.getDashboardStats);
 router.get('/admin/performance', authenticateToken, adminController.getTeamPerformance);
 router.get('/admin/audit-logs', authenticateToken, adminController.getAuditLogs);
+router.get('/admin/announcements', authenticateToken, adminController.getAnnouncements);
+router.post('/admin/announcements', authenticateToken, adminController.createAnnouncement);
 
 // --- Credit Routes ---
 router.post('/credits', authenticateToken, creditController.createCredit);

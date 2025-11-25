@@ -1,11 +1,11 @@
 const supabase = require('../config/supabaseClient');
-const logActivity = require('../utils/logger');
+const logActivity = require('../utils/logger'); // Pastikan path ini benar
 
 const adminController = {
-  // Get Dashboard Stats
+  // 1. Get Dashboard Stats (Global)
   getDashboardStats: async (req, res) => {
     try {
-      // 1. Hitung Total Sales Agent
+      // Hitung Total Sales Agent
       const { count: salesCount, error: userError } = await supabase
         .from('users')
         .select('*', { count: 'exact', head: true })
@@ -13,21 +13,21 @@ const adminController = {
 
       if (userError) throw userError;
 
-      // 2. Ambil Semua Leads (Aktif) untuk Agregasi
+      // Ambil Semua Leads (Aktif) untuk Agregasi
       const { data: leads, error: leadError } = await supabase
         .from('leads')
-        .select('id, status_kontak, prioritas, created_at, updated_at, is_archived')
+        .select('id, status_kontak, ketertarikan, created_at, is_archived')
         .eq('is_archived', false);
 
       if (leadError) throw leadError;
 
-      // 3. Hitung Metrik Manual dari Data Leads
       const totalLeads = leads.length;
       const contacted = leads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
+      const interested = leads.filter(l => l.ketertarikan === 'tertarik').length;
       
-      // Konversi Rate Global
+      // Konversi Rate Global (Tertarik / Total Leads)
       const conversionRate = totalLeads > 0 
-        ? ((contacted / totalLeads) * 100).toFixed(1) 
+        ? ((interested / totalLeads) * 100).toFixed(1) 
         : 0;
 
       // Leads Baru Bulan Ini
@@ -41,7 +41,7 @@ const adminController = {
       res.json({
         totalSales: salesCount || 0,
         totalLeads,
-        contactedLeads: contacted,
+        contactedLeads: interested, // Jumlah yang tertarik/closed
         conversionRate,
         newLeadsThisMonth
       });
@@ -52,9 +52,10 @@ const adminController = {
     }
   },
 
-  // Get Team Performance
+  // 2. Get Team Performance (Leaderboard)
   getTeamPerformance: async (req, res) => {
     try {
+        // Ambil Sales
         const { data: sales, error: salesError } = await supabase
             .from('users')
             .select('id, name, email')
@@ -62,6 +63,7 @@ const adminController = {
         
         if (salesError) throw salesError;
 
+        // Ambil Leads yang sudah di-assign
         const { data: leads, error: leadsError } = await supabase
             .from('leads')
             .select('id, assigned_to, status_kontak, ketertarikan, saldo')
@@ -69,20 +71,19 @@ const adminController = {
 
         if (leadsError) throw leadsError;
 
+        // Hitung metrik per sales
         const performanceData = sales.map(user => {
             const userLeads = leads.filter(l => l.assigned_to === user.id);
             
             const totalAssigned = userLeads.length;
             const totalContacted = userLeads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
-            
-            // [PERBAIKAN] Definisi "Converted" = Status Ketertarikan 'tertarik'
             const totalConverted = userLeads.filter(l => l.ketertarikan === 'tertarik').length;
             
             const potentialRevenue = userLeads
                 .filter(l => l.ketertarikan === 'tertarik')
                 .reduce((sum, l) => sum + (l.saldo || 0), 0);
 
-            // [PERBAIKAN] Rate = Converted / Assigned
+            // Conversion Rate: (Tertarik / Assigned) * 100
             const conversionRate = totalAssigned > 0 
                 ? ((totalConverted / totalAssigned) * 100).toFixed(0) 
                 : 0;
@@ -93,64 +94,81 @@ const adminController = {
                 email: user.email,
                 leads_assigned: totalAssigned,
                 leads_contacted: totalContacted,
-                leads_converted: totalConverted, // Field baru yang dicari frontend
+                leads_converted: totalConverted,
                 conversion_rate: parseFloat(conversionRate),
                 potential_revenue: potentialRevenue
             };
         });
 
+        // Urutkan berdasarkan revenue tertinggi
         performanceData.sort((a, b) => b.potential_revenue - a.potential_revenue);
 
         res.json(performanceData);
     } catch (error) {
-        console.error("Performance Error:", error);
+        console.error("Performance Error:", error.message);
         res.status(500).json({ message: error.message });
     }
   },
-  // Ambil Data Audit Log
+
+  // 3. Get Audit Logs (Dengan Pagination & Search Server-Side)
   getAuditLogs: async (req, res) => {
-  try {
-    const { data, error } = await supabase
-      .from('audit_logs')
-      .select('*')
-      .order('created_at', { ascending: false })
-      .limit(100); // Batasi 100 log terakhir agar ringan
-  
-    if (error) throw error;
-  
-    res.json(data);
-  } catch (error) {
-    console.error("Gagal mengambil audit logs:", error.message);
-    res.status(500).json({ message: error.message });
-  }
-  },
-  
-  // Helper untuk mencatat log (Internal use)
-  logActivity: async (userId, userName, action, details) => {
-    await supabase.from('audit_logs').insert([{
-        user_id: userId,
-        user_name: userName,
-        action,
-        details
-    }]);
+    try {
+      const page = parseInt(req.query.page) || 1;
+      const limit = parseInt(req.query.limit) || 10;
+      const search = req.query.search || ''; // Ambil query search
+
+      const from = (page - 1) * limit;
+      const to = from + limit - 1;
+
+      // Base query
+      let query = supabase
+        .from('audit_logs')
+        .select('*', { count: 'exact' })
+        .order('created_at', { ascending: false });
+
+      // Tambahkan filter pencarian jika ada
+      if (search) {
+        // Mencari di kolom user_name, action, atau details
+        // Syntax .or() Supabase: column.operator.value
+        query = query.or(`user_name.ilike.%${search}%,action.ilike.%${search}%,details.ilike.%${search}%`);
+      }
+
+      // Eksekusi query dengan pagination
+      const { data, count, error } = await query.range(from, to);
+
+      if (error) throw error;
+
+      res.json({
+        data,
+        pagination: {
+            total: count,
+            page,
+            limit,
+            totalPages: Math.ceil(count / limit)
+        }
+      });
+    } catch (error) {
+      console.error("Gagal mengambil audit logs:", error.message);
+      res.status(500).json({ message: error.message });
+    }
   },
 
-    // Bersihkan Log Lama
+  // 4. Prune Audit Logs (Bersihkan Log Lama)
   pruneAuditLogs: async (req, res) => {
-    const { days } = req.body; // Misal: 30, 90, atau 365 hari
+    let { days } = req.body; 
+    if (!days) days = 30; // Default 30 hari
+
     const adminUser = req.user;
 
-    // Validasi input dasar
-    if (!days || days < 7) {
+    if (days < 7) {
         return res.status(400).json({ message: "Batas waktu minimal adalah 7 hari demi keamanan data." });
     }
 
     try {
-      // Hitung tanggal batas (cutoff date)
       const cutoffDate = new Date();
       cutoffDate.setDate(cutoffDate.getDate() - days);
 
-      // Hapus log yang created_at < cutoffDate
+      // Hapus log yang lebih tua dari cutoffDate
       const { data, error } = await supabase
         .from('audit_logs')
         .delete()
@@ -161,8 +179,7 @@ const adminController = {
 
       const deletedCount = data.length;
 
-      // PENTING: Catat siapa yang menghapus log ini (Logception!)
-      // Log penghapusan ini akan menjadi log baru yang tidak ikut terhapus
+      // Catat aktivitas penghapusan ini (sebagai log baru yang tidak terhapus)
       await logActivity(
           adminUser.id, 
           adminUser.email, 
@@ -177,7 +194,38 @@ const adminController = {
       res.status(500).json({ message: error.message });
     }
   },
-};
 
+  getAnnouncements: async (req, res) => {
+    try {
+      const { data, error } = await supabase
+        .from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(10); // Ambil 10 terakhir
+
+      if (error) throw error;
+      res.json(data);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // [BARU] Buat Pengumuman
+  createAnnouncement: async (req, res) => {
+    const { title, description, type } = req.body;
+    try {
+      const { data, error } = await supabase
+        .from('announcements')
+        .insert([{ title, description, type }])
+        .select();
+
+      if (error) throw error;
+      
+      res.status(201).json(data[0]);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  }
+};
 
 module.exports = adminController;

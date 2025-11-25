@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, Phone, FileText, User, Clock } from 'lucide-react';
+import { Eye, Phone, FileText, User, Clock, MessageCircle } from 'lucide-react';
 
 const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
   
@@ -38,32 +38,39 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
     });
   };
 
-  const formatPhoneForWhatsApp = (phone) => {
-    // Hapus semua karakter non-digit
-    let cleaned = phone.replace(/\D/g, '');
-    
-    // Jika dimulai dengan 0, ganti dengan 62
+  // [PERBAIKAN] Helper Format Nomor Telepon yang Lebih Cerdas
+  const formatPhoneNumber = (phone) => {
+    if (!phone) return '-';
+    let cleaned = phone.toString().replace(/\D/g, ''); // Hapus non-digit
+
+    // Logika Normalisasi ke 62
     if (cleaned.startsWith('0')) {
-      cleaned = '62' + cleaned.substring(1);
-    }
-    // Jika belum ada kode negara, tambahkan 62
-    else if (!cleaned.startsWith('62')) {
+      // 0812... -> 62812...
+      cleaned = '62' + cleaned.slice(1);
+    } else if (cleaned.startsWith('8')) {
+      // 812... -> 62812... (Kasus angka 0 di depan hilang)
       cleaned = '62' + cleaned;
-    }
-    
-    return cleaned;
+    } 
+    // Jika sudah 62... biarkan saja
+
+    // Format visual: +62 812 3456 7890
+    return `+${cleaned.replace(/(\d{2})(\d{3,4})(\d{4})(\d{3,})?/, '$1 $2 $3 $4').trim()}`;
   };
 
-  const openWhatsApp = (nasabah) => {
-    const formattedPhone = formatPhoneForWhatsApp(nasabah.telepon);
-    const message = encodeURIComponent(
-      `Selamat pagi/siang/sore Bapak/Ibu ${nasabah.nama},\n\n` +
-      `Perkenalkan, saya dari Bank [Nama Bank]. Kami memiliki penawaran produk perbankan yang mungkin sesuai dengan kebutuhan Bapak/Ibu.\n\n` +
-      `Apakah Bapak/Ibu berkenan jika saya menjelaskan lebih lanjut?\n\n` +
-      `Terima kasih.`
-    );
+  // [PERBAIKAN] Fungsi WhatsApp dengan Pesan Template
+  const handleWhatsApp = (telepon, nama) => {
+    let cleaned = telepon.toString().replace(/\D/g, '');
     
-    const whatsappUrl = `https://wa.me/${formattedPhone}?text=${message}`;
+    // Normalisasi nomor untuk URL API WhatsApp
+    if (cleaned.startsWith('0')) {
+      cleaned = '62' + cleaned.slice(1);
+    } else if (cleaned.startsWith('8')) {
+      cleaned = '62' + cleaned;
+    }
+
+    const message = `Halo Bpk/Ibu ${nama}, saya dari Bank BCA. Kami memiliki penawaran produk perbankan yang mungkin sesuai dengan kebutuhan Bapak/Ibu. Apakah berkenan jika saya menjelaskan lebih lanjut? Terima kasih.`;
+    
+    const whatsappUrl = `https://wa.me/${cleaned}?text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, '_blank');
   };
 
@@ -79,7 +86,6 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Telepon</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Pekerjaan</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
-              {/* Header Terakhir Kontak dikembalikan */}
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Terakhir Kontak</th>
               <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Prioritas</th>
               <th className="px-6 py-4 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Aksi</th>
@@ -93,11 +99,8 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
               const lastContactDate = nasabah.updated_at || nasabah.created_at;
               const uniqueKey = nasabah.id ? `${nasabah.id}-${index}` : `row-${index}`;
 
-              // Logika Tampilan Tanggal:
-              // Hanya tampilkan jika status mengandung 'contacted' atau 'follow'. 
-              // Jika 'not-contacted' atau kosong, sembunyikan.
               const statusLower = rawStatus.toLowerCase();
-              const shouldShowDate = statusLower.includes('contacted') && statusLower !== 'not-contacted' || statusLower.includes('follow');
+              const shouldShowDate = statusLower.includes('contacted') && !statusLower.includes('not') || statusLower.includes('follow');
 
               return (
                 <tr key={uniqueKey} className="hover:bg-slate-50 transition-colors">
@@ -115,17 +118,20 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-sm text-slate-700">{nasabah.telepon}</td>
+                  
+                  {/* Kolom Telepon dengan Format Baru */}
+                  <td className="px-6 py-4 text-sm text-slate-700 font-medium">
+                    {formatPhoneNumber(nasabah.telepon)}
+                  </td>
+                  
                   <td className="px-6 py-4 text-sm text-slate-700">{nasabah.pekerjaan}</td>
                   
-                  {/* Kolom Status (Bersih tanpa tanggal) */}
                   <td className="px-6 py-4">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${statusBadge.class}`}>
                       {statusBadge.label}
                     </span>
                   </td>
 
-                  {/* Kolom Terakhir Kontak (Logika Conditional) */}
                   <td className="px-6 py-4 text-sm text-slate-600">
                     {shouldShowDate ? (
                       <div className="flex items-center gap-2">
@@ -159,10 +165,10 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                         <FileText className="w-4 h-4" />
                       </button>
                       <button 
-                        onClick={() => openWhatsApp(nasabah)}
-                        className="p-2 hover:bg-blue-50 rounded-lg transition-colors"
-                        style={{ color: '#184b86' }}
-                        title="WhatsApp"
+                        onClick={() => handleWhatsApp(nasabah.telepon, nasabah.nama)}
+                        className="p-2 hover:bg-green-50 rounded-lg transition-colors"
+                        style={{ color: '#25D366' }}
+                        title="Hubungi via WhatsApp"
                       >
                         <Phone className="w-4 h-4" />
                       </button>
@@ -185,8 +191,8 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
           const uniqueKey = nasabah.id ? `${nasabah.id}-${index}` : `mobile-row-${index}`;
           
           const statusLower = rawStatus.toLowerCase();
-          const shouldShowDate = statusLower.includes('contacted') && statusLower !== 'not-contacted' || statusLower.includes('follow');
-          
+          const shouldShowDate = statusLower.includes('contacted') && !statusLower.includes('not') || statusLower.includes('follow');
+
           return (
             <div key={uniqueKey} className="p-4 hover:bg-slate-50 transition-colors">
               <div className="flex items-start gap-3 mb-3">
@@ -199,6 +205,13 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-slate-900 text-base mb-1">{nasabah.nama}</h3>
                   <p className="text-xs text-slate-500 mb-2">{nasabah.domisili}</p>
+                  
+                  {/* Tampilkan Nomor Telepon di Mobile */}
+                  <div className="flex items-center gap-2 text-sm text-slate-700 mb-2">
+                    <Phone className="w-3 h-3 text-slate-400" />
+                    {formatPhoneNumber(nasabah.telepon)}
+                  </div>
+
                   <div className="flex flex-wrap gap-2 mb-2">
                     <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold border ${priorityBadge.class}`}>
                       {priorityBadge.label}
@@ -207,7 +220,7 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                       {statusBadge.label}
                     </span>
                   </div>
-                  {/* Info Terakhir Kontak di Mobile - Hanya jika valid */}
+                  
                   {shouldShowDate && (
                     <div className="text-xs text-slate-500 flex items-center gap-1">
                       <Clock className="w-3 h-3" />
@@ -233,10 +246,9 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                   Aksi
                 </button>
                 <button 
-                  onClick={() => openWhatsApp(nasabah)}
-                  className="flex items-center justify-center px-3 py-2 hover:bg-blue-50 rounded-lg transition-colors"
-                  style={{ color: '#184b86' }}
-                  title="WhatsApp"
+                  onClick={() => handleWhatsApp(nasabah.telepon, nasabah.nama)}
+                  className="flex items-center justify-center px-3 py-2 hover:bg-green-50 rounded-lg transition-colors"
+                  style={{ color: '#25D366' }}
                 >
                   <Phone className="w-5 h-5" />
                 </button>

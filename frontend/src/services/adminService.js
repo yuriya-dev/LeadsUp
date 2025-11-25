@@ -14,15 +14,27 @@ const adminService = {
   },
 
   // Ambil Audit Logs
-  getAuditLogs: async () => {
-    const response = await api.get('/admin/audit-logs');
-    return response.data;
-  },
+getAuditLogs: async (page = 1, limit = 10, search = '') => {
+  const response = await api.get(`/admin/audit-logs?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`);
+  return response.data;
+},
 
-  pruneLogs: async (days) => {
+// Prune Audit Logs
+pruneLogs: async (days) => {
     const response = await api.delete('/admin/audit-logs', { data: { days } });
     return response.data;
-  }
+},
+
+// Announcements
+getAnnouncements: async () => {
+  const response = await api.get('/admin/announcements');
+  return response.data;
+},
+
+createAnnouncement: async (data) => {
+  const response = await api.post('/admin/announcements', data);
+  return response.data;
+},
 };
 
 export default adminService;

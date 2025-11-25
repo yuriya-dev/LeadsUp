@@ -66,6 +66,28 @@ const initCronJobs = () => {
       console.error('❌ Gagal menjalankan Auto-Delete:', err.message);
     }
   });
+
+  cron.schedule('0 3 * * *', async () => {
+    console.log('Running Auto-Delete Announcements...');
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7); // Batas waktu 7 hari
+
+    try {
+      const { data, error } = await supabase
+        .from('announcements')
+        .delete()
+        .lt('created_at', sevenDaysAgo.toISOString())
+        .select();
+
+      if (error) throw error;
+      
+      if (data?.length > 0) {
+          console.log(`📢 Membersihkan ${data.length} pengumuman lama.`);
+      }
+    } catch (err) {
+      console.error('❌ Auto-Delete Announcements Failed:', err.message);
+    }
+  });
 };
 
 module.exports = initCronJobs;
