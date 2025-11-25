@@ -7,6 +7,9 @@ import AdminLayout from './components/AdminLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Loader2 } from 'lucide-react';
 
+// Pages
+import CreditHistoryPage from './pages/CreditHistoryPage';
+
 // Pages - Sales
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/sales/DashboardPage';
@@ -107,6 +110,7 @@ function AppRoutes() {
         <Route path="nasabah" element={<NasabahPage />} />
         <Route path="arsip" element={<ArchivedLeadsPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
+        <Route path="kredit" element={<CreditHistoryPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="form-kredit/:nasabahId?" element={<FormKreditPage />} />
       </Route>
@@ -124,6 +128,7 @@ function AppRoutes() {
         <Route path="dashboard" element={<AdminDashboardPage />} />
         <Route path="users" element={<UserManagementPage />} />
         <Route path="leads-distribution" element={<LeadDistributionPage />} />
+        <Route path="kredit" element={<CreditHistoryPage />} />
         <Route path="performance" element={<AdminPerformancePage />} />
         <Route path="audit-logs" element={<AuditLogPage />} />
         <Route path="settings" element={<SettingsPage />} />

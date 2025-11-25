@@ -1,6 +1,18 @@
 import api from './api';
 
 const leadService = {
+    // Ambil Riwayat Kredit
+  getCredits: async () => {
+    const response = await api.get('/credits');
+    return response.data;
+  },
+  
+  // Update Status Kredit (Untuk Admin)
+  updateCreditStatus: async (id, status) => {
+    const response = await api.patch(`/credits/${id}/status`, { status });
+    return response.data;
+  },
+
   // Ambil semua leads (aktif)
   getAllLeads: async () => {
     const response = await api.get('/leads');

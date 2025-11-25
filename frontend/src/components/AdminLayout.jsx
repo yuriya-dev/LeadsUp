@@ -55,10 +55,11 @@ const AdminLayout = () => {
     { category: 'Utama', items: [
         { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard, path: '/admin/dashboard' },
     ]},
-    { category: 'Manajemen', items: [
-        { id: 'users', label: 'Data Sales', icon: Users, path: '/admin/users' },
-        { id: 'leads-pool', label: 'Distribusi Leads', icon: Database, path: '/admin/leads-distribution' },
-    ]},
+  { category: 'Manajemen', items: [
+      { id: 'users', label: 'Data Sales', icon: Users, path: '/admin/users' },
+      { id: 'leads-pool', label: 'Distribusi Leads', icon: Database, path: '/admin/leads-distribution' },
+      { id: 'credits', label: 'Pengajuan Kredit', icon: FileText, path: '/admin/kredit' }, // [BARU]
+  ]},
     { category: 'Laporan', items: [
         { id: 'performance', label: 'Performa Tim', icon: BarChart3, path: '/admin/performance' },
         { id: 'audit', label: 'Audit Log', icon: FileText, path: '/admin/audit-logs' },
@@ -170,7 +171,10 @@ const AdminLayout = () => {
         <header className="lg:hidden bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm h-16 flex items-center justify-between px-4">
             <button onClick={() => setSidebarOpen(true)} className="text-slate-600"><Menu className="w-6 h-6" /></button>
             <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-slate-800">Admin Panel</h2>
+                <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#184b86' }}>
+                    <Building2 className="w-4 h-4 text-white" />
+                </div>
+                <h2 className="text-sm sm:text-base font-bold text-slate-800 truncate">Admin Panel</h2>
             </div>
             <div className="w-6" />
         </header>

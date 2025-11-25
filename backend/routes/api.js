@@ -44,6 +44,8 @@ router.post('/admin/announcements', authenticateToken, adminController.createAnn
 
 // --- Credit Routes ---
 router.post('/credits', authenticateToken, creditController.createCredit);
+router.get('/credits', authenticateToken, creditController.getCredits);
+router.patch('/credits/:id/status', authenticateToken, creditController.updateCreditStatus);
 
 // Prune Logs (Method DELETE)
 router.delete('/admin/audit-logs', authenticateToken, adminController.pruneAuditLogs);

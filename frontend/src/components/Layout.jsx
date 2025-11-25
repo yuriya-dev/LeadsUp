@@ -9,7 +9,8 @@ import {
   Menu,
   X,
   Building2,
-  User
+  User,
+  FileText // [BARU] Import icon FileText
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ConfirmationModal from './modal/ConfirmationModal'; 
@@ -62,6 +63,7 @@ const Layout = () => {
       category: "Prospek",
       items: [
         { id: 'nasabah', label: 'Daftar Leads', icon: Users, path: '/nasabah' },
+        { id: 'kredit', label: 'Riwayat Pengajuan', icon: FileText, path: '/kredit' }, // [BARU] Menu Riwayat
         { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/analytics' },
       ]
     },
@@ -125,7 +127,7 @@ const Layout = () => {
           </div>
         </div>
 
-        {/* [PERUBAHAN] Navigation dengan Kategori */}
+        {/* Navigation */}
         <nav className="px-3 space-y-6 mb-20">
           {navigationGroups.map((group, idx) => (
             <div key={idx}>
@@ -198,6 +200,7 @@ const Layout = () => {
         </main>
       </div>
 
+      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div 
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
