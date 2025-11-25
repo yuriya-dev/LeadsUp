@@ -165,7 +165,7 @@ const AnalyticsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}

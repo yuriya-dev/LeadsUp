@@ -1,4 +1,5 @@
 const supabase = require('../config/supabaseClient');
+const logActivity = require('../utils/logger');
 
 const adminController = {
   // Get Dashboard Stats
@@ -132,7 +133,50 @@ const adminController = {
         action,
         details
     }]);
-  }
+  },
+
+    // Bersihkan Log Lama
+  pruneAuditLogs: async (req, res) => {
+    const { days } = req.body; // Misal: 30, 90, atau 365 hari
+    const adminUser = req.user;
+
+    // Validasi input dasar
+    if (!days || days < 7) {
+        return res.status(400).json({ message: "Batas waktu minimal adalah 7 hari demi keamanan data." });
+    }
+
+    try {
+      // Hitung tanggal batas (cutoff date)
+      const cutoffDate = new Date();
+      cutoffDate.setDate(cutoffDate.getDate() - days);
+
+      // Hapus log yang created_at < cutoffDate
+      const { data, error } = await supabase
+        .from('audit_logs')
+        .delete()
+        .lt('created_at', cutoffDate.toISOString())
+        .select();
+
+      if (error) throw error;
+
+      const deletedCount = data.length;
+
+      // PENTING: Catat siapa yang menghapus log ini (Logception!)
+      // Log penghapusan ini akan menjadi log baru yang tidak ikut terhapus
+      await logActivity(
+          adminUser.id, 
+          adminUser.email, 
+          'PRUNE_LOGS', 
+          `Menghapus ${deletedCount} baris log aktivitas yang lebih tua dari ${days} hari.`
+      );
+
+      res.json({ message: `Berhasil membersihkan ${deletedCount} data log lama.`, count: deletedCount });
+
+    } catch (error) {
+      console.error("Prune Logs Error:", error.message);
+      res.status(500).json({ message: error.message });
+    }
+  },
 };
 
 

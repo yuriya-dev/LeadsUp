@@ -11,10 +11,9 @@ import { Loader2 } from 'lucide-react';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/sales/DashboardPage';
 import NasabahPage from './pages/sales/NasabahPage';
-import NasabahDetailPage from './pages/sales/NasabahDetailPage';
 import AnalyticsPage from './pages/sales/AnalyticsPage';
 import SettingsPage from './pages/SettingsPage';
-import FormKreditPage from './pages/FormKreditPage';
+import FormKreditPage from './pages/sales/FormKreditPage';
 import ArchivedLeadsPage from './pages/sales/ArchivedLeadsPage';
 
 // Pages - Admin
@@ -32,12 +31,19 @@ const FullScreenLoader = () => (
   </div>
 );
 
-// 1. Protected Route (Untuk Sales & Umum)
-const ProtectedRoute = ({ children }) => {
+// 1. Sales Route (KHUSUS SALES)
+const SalesRoute = ({ children }) => {
   const { user, loading } = useAuth();
   
   if (loading) return <FullScreenLoader />;
+  
+  // Cek login
   if (!user) return <Navigate to="/login" replace />;
+
+  // CEK ROLE: Jika Admin mencoba masuk area Sales, lempar ke Dashboard Admin
+  if (user.user_metadata?.role === 'admin') {
+    return <Navigate to="/admin/dashboard" replace />;
+  }
   
   return children;
 };
@@ -51,10 +57,9 @@ const AdminRoute = ({ children }) => {
   // Cek login
   if (!user) return <Navigate to="/login" replace />;
 
-  // Cek Role (pastikan metadata role ada di Supabase)
+  // CEK ROLE: Jika Sales mencoba masuk area Admin, lempar ke Dashboard Sales
   const role = user.user_metadata?.role;
   if (role !== 'admin') {
-    // Jika bukan admin, tendang ke dashboard sales
     return <Navigate to="/dashboard" replace />;
   }
   
@@ -67,7 +72,6 @@ const PublicRoute = ({ children }) => {
 
   if (loading) return <FullScreenLoader />;
   if (user) {
-    // Redirect sesuai role saat sudah login
     const role = user.user_metadata?.role;
     if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
     return <Navigate to="/dashboard" replace />;
@@ -89,26 +93,25 @@ function AppRoutes() {
         } 
       />
 
-      {/* --- SALES / USER ROUTES --- */}
+      {/* --- SALES ROUTES (Dilindungi SalesRoute) --- */}
       <Route
         path="/"
         element={
-          <ProtectedRoute>
+          <SalesRoute>
             <Layout />
-          </ProtectedRoute>
+          </SalesRoute>
         }
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="nasabah" element={<NasabahPage />} />
-        <Route path="nasabah/:id" element={<NasabahDetailPage />} />
         <Route path="arsip" element={<ArchivedLeadsPage />} />
         <Route path="analytics" element={<AnalyticsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="form-kredit/:nasabahId?" element={<FormKreditPage />} />
       </Route>
 
-      {/* --- ADMIN ROUTES --- */}
+      {/* --- ADMIN ROUTES (Dilindungi AdminRoute) --- */}
       <Route
         path="/admin"
         element={
@@ -124,6 +127,8 @@ function AppRoutes() {
         <Route path="performance" element={<AdminPerformancePage />} />
         <Route path="audit-logs" element={<AuditLogPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        
+        <Route path="*" element={<div className="p-8 text-slate-500">Halaman Tidak Ditemukan</div>} />
       </Route>
 
       {/* Catch All - 404 */}

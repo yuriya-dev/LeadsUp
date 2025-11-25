@@ -191,7 +191,7 @@ const NasabahPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
       {/* Backdrop Mobile */}
       {(filterOpen || sortOpen) && (
         <div className="fixed inset-0 bg-black/20 z-40 sm:hidden" onClick={() => { setFilterOpen(false); setSortOpen(false); }} />
@@ -336,7 +336,20 @@ const NasabahPage = () => {
         )}
 
         {/* Modals & Toast */}
-        <DetailModal isOpen={isDetailModalOpen} onClose={() => setIsDetailModalOpen(false)} nasabah={selectedNasabah} />
+        <DetailModal 
+          isOpen={isDetailModalOpen}
+          onClose={() => {
+            setIsDetailModalOpen(false);
+            setSelectedNasabah(null);
+          }}
+          nasabah={selectedNasabah}
+          onUpdateStatus={(nasabah) => {
+             setIsDetailModalOpen(false); 
+             setSelectedNasabah(nasabah);
+             setIsActionModalOpen(true);
+          }}
+          onDataChange={fetchLeads}
+        />
         <ActionModal isOpen={isActionModalOpen} onClose={() => setIsActionModalOpen(false)} nasabah={selectedNasabah} onSaveSuccess={handleDataUpdate} />
         <Toast message="Data berhasil diperbarui!" isVisible={showToast} onClose={() => setShowToast(false)} duration={3000} />
       </div>

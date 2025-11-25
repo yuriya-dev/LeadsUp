@@ -88,7 +88,7 @@ const DashboardPage = () => {
             return (
               <div 
                 key={index} 
-                className={`kpi-card relative overflow-hidden bg-gradient-to-br ${kpi.color} rounded-lg sm:rounded-xl md:rounded-2xl shadow-lg p-3 sm:p-4 md:p-6 hover:shadow-xl transition-all hover:scale-105`}
+                className={`kpi-card relative overflow-hidden bg-linear-to-br ${kpi.color} rounded-lg sm:rounded-xl md:rounded-2xl shadow-lg p-3 sm:p-4 md:p-6 hover:shadow-xl transition-all hover:scale-105`}
               >
                 <div className="relative z-10">
                   <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-1">{kpi.value}</p>
@@ -138,6 +138,11 @@ const DashboardPage = () => {
             setSelectedNasabah(null);
           }}
           nasabah={selectedNasabah}
+          onUpdateStatus={(nasabah) => {
+             setIsDetailModalOpen(false); 
+             setSelectedNasabah(nasabah);
+             setIsActionModalOpen(true);
+          }}
         />
         
         <ActionModal 

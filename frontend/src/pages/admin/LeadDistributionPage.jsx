@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Search, UserPlus, Filter, Users, CheckSquare, Square, Loader2, UploadCloud } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { Search, UserPlus, Filter, Users, CheckSquare, Square, Loader2, UploadCloud, Zap, Archive } from 'lucide-react';
 import leadService from '../../services/leadService';
 import userService from '../../services/userService';
 import Toast from '../../components/Toast';
 import ImportLeadsModal from '../../components/modal/ImportLeadsModal'; 
+import ConfirmationModal from '../../components/modal/ConfirmationModal'; // [BARU] Import Modal
 
 const LeadDistributionPage = () => {
+  const navigate = useNavigate();
   const [leads, setLeads] = useState([]);
   const [salesAgents, setSalesAgents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -20,8 +23,16 @@ const LeadDistributionPage = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // State Modal Import
+  // State Modal
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  
+  // [BARU] State Modal Konfirmasi
+  const [confirmModal, setConfirmModal] = useState({
+    isOpen: false,
+    isLoading: false,
+    count: 0, // Jumlah leads yang akan didistribusikan
+    agentCount: 0 // Jumlah agent
+  });
 
   const fetchData = async () => {
     setIsLoading(true);
@@ -55,7 +66,7 @@ const LeadDistributionPage = () => {
   const handleImportSuccess = () => {
       setToastMsg("Leads berhasil diimport!");
       setShowToast(true);
-      fetchData(); // Refresh data tabel
+      fetchData();
   };
 
   const filteredLeads = leads.filter(lead => {
@@ -88,6 +99,7 @@ const LeadDistributionPage = () => {
     }
   };
 
+  // --- Manual Assign ---
   const handleAssign = async () => {
     if (selectedLeads.length === 0) {
       alert("Pilih minimal satu lead.");
@@ -101,10 +113,8 @@ const LeadDistributionPage = () => {
     setIsAssigning(true); 
     try {
       await leadService.assignLeads(selectedLeads, selectedSales);
-      
       setToastMsg(`Berhasil menugaskan ${selectedLeads.length} leads.`);
       setShowToast(true);
-      
       setSelectedLeads([]);
       setSelectedSales('');
       await fetchData(); 
@@ -116,27 +126,82 @@ const LeadDistributionPage = () => {
     }
   };
 
+  // --- [BARU] Logic Distribusi Otomatis dengan Modal ---
+  
+  // 1. Trigger Modal
+  const openAutoDistributeModal = () => {
+    const unassignedCount = leads.filter(l => !l.assigned_to).length;
+
+    if (unassignedCount === 0) {
+      alert("Tidak ada leads yang belum ditugaskan (Unassigned).");
+      return;
+    }
+
+    setConfirmModal({
+      isOpen: true,
+      isLoading: false,
+      count: unassignedCount,
+      agentCount: salesAgents.length
+    });
+  };
+
+  // 2. Eksekusi Aksi
+  const handleConfirmAutoDistribute = async () => {
+    setConfirmModal(prev => ({ ...prev, isLoading: true }));
+    try {
+      const res = await leadService.autoDistributeLeads();
+      setToastMsg(res.message || "Distribusi otomatis berhasil.");
+      setShowToast(true);
+      await fetchData();
+      setConfirmModal(prev => ({ ...prev, isOpen: false }));
+    } catch (error) {
+      console.error("Gagal auto distribute:", error);
+      alert("Gagal distribusi otomatis: " + (error.response?.data?.message || error.message));
+      setConfirmModal(prev => ({ ...prev, isLoading: false, isOpen: false }));
+    }
+  };
+
   const capitalizeFirst = (str) => {
     if (!str) return '-';
     return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
   };
 
   return (
-    <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+    <div className="max-w-6xl mx-auto">
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 gap-4">
         <div>
             <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Distribusi Leads</h1>
             <p className="text-slate-500 mt-1">Bagikan leads kepada tim sales untuk ditindaklanjuti</p>
         </div>
-        {/* Tombol Import CSV */}
-        <button 
-            onClick={() => setIsImportModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 text-white rounded-lg shadow-sm transition-colors font-medium text-sm"
-            style={{ backgroundColor: '#184b86' }}
-        >
-            <UploadCloud className="w-4 h-4" />
-            Import CSV
-        </button>
+        <div className="flex flex-wrap gap-3">
+            {/* [BARU] Tombol Lihat Arsip */}
+            <button 
+                onClick={() => navigate('/arsip')}
+                className="flex items-center gap-2 px-4 py-2.5 text-slate-600 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors font-medium text-sm"
+            >
+                <Archive className="w-4 h-4" />
+                Lihat Arsip
+            </button>
+
+            {/* Tombol Auto Distribute */}
+            <button 
+                onClick={openAutoDistributeModal}
+                disabled={isAssigning}
+                className="flex items-center gap-2 px-4 py-2.5 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors font-medium text-sm disabled:opacity-50"
+            >
+                <Zap className="w-4 h-4 text-amber-500" />
+                Distribusi Otomatis
+            </button>
+
+            <button 
+                onClick={() => setIsImportModalOpen(true)}
+                className="flex items-center gap-2 px-4 py-2.5 text-white rounded-lg shadow-sm transition-colors font-medium text-sm"
+                style={{ backgroundColor: '#184b86' }}
+            >
+                <UploadCloud className="w-4 h-4" />
+                Import CSV
+            </button>
+        </div>
       </div>
 
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
@@ -234,7 +299,6 @@ const LeadDistributionPage = () => {
                                         priorityLower === 'medium' ? 'bg-amber-100 text-amber-700 border-amber-200' :
                                         'bg-emerald-100 text-emerald-700 border-emerald-200'
                                     }`}>
-                                        {/* PERBAIKAN: Gunakan capitalizeFirst */}
                                         {capitalizeFirst(lead.prioritas)}
                                     </span>
                                 </td>
@@ -274,6 +338,19 @@ const LeadDistributionPage = () => {
         onClose={() => setIsImportModalOpen(false)}
         onSaveSuccess={handleImportSuccess}
       />
+      
+      {/* [BARU] Modal Konfirmasi Distribusi Otomatis */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}
+        onConfirm={handleConfirmAutoDistribute}
+        title="Konfirmasi Distribusi"
+        message={`Apakah Anda yakin ingin membagikan ${confirmModal.count} leads secara otomatis dan rata kepada ${confirmModal.agentCount} sales agent aktif?`}
+        type="neutral"
+        confirmLabel="Ya, Distribusikan"
+        isLoading={confirmModal.isLoading}
+      />
+
     </div>
   );
 };

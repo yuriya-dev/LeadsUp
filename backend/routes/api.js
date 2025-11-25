@@ -5,6 +5,7 @@ const authController = require('../controllers/authController');
 const leadsController = require('../controllers/leadsController');
 const userController = require('../controllers/userController');
 const adminController = require('../controllers/adminController');
+const creditController = require('../controllers/creditController');
 
 const authenticateToken = require('../middleware/authMiddleware');
 
@@ -20,6 +21,7 @@ router.patch('/leads/:id', authenticateToken, leadsController.updateLead);
 router.patch('/leads/:id/archive', authenticateToken, leadsController.archiveLead);
 router.delete('/leads/:id', authenticateToken, leadsController.deleteLead);
 router.post('/leads/assign', authenticateToken, leadsController.assignLeads);
+router.post('/leads/auto-distribute', authenticateToken, leadsController.autoDistributeLeads);
 router.post('/leads/import', authenticateToken, leadsController.importLeads);
 
 // --- User Management ---
@@ -28,9 +30,15 @@ router.post('/users', authenticateToken, userController.createUser);
 router.patch('/users/:id', authenticateToken, userController.updateUser);
 router.delete('/users/:id', authenticateToken, userController.deleteUser);
 
-// --- [BARU] Admin Dashboard Routes ---
+// --- Admin Dashboard Routes ---
 router.get('/admin/stats', authenticateToken, adminController.getDashboardStats);
 router.get('/admin/performance', authenticateToken, adminController.getTeamPerformance);
 router.get('/admin/audit-logs', authenticateToken, adminController.getAuditLogs);
+
+// --- Credit Routes ---
+router.post('/credits', authenticateToken, creditController.createCredit);
+
+// Prune Logs (Method DELETE)
+router.delete('/admin/audit-logs', authenticateToken, adminController.pruneAuditLogs);
 
 module.exports = router;

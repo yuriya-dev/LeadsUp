@@ -1,25 +1,52 @@
 import React, { useState, useEffect } from 'react';
-import { Search, FileText, Calendar, User, Activity, ShieldAlert, Loader2 } from 'lucide-react';
+import { Search, Calendar, User, ShieldAlert, Loader2, Eraser } from 'lucide-react';
 import adminService from '../../services/adminService';
+import ConfirmationModal from '../../components/modal/ConfirmationModal'; // Import Modal
+import Toast from '../../components/Toast';
 
 const AuditLogPage = () => {
   const [logs, setLogs] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+  
+  // State Modal & Toast
+  const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isPruning, setIsPruning] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [toastMsg, setToastMsg] = useState('');
+
+  const fetchLogs = async () => {
+    try {
+      const data = await adminService.getAuditLogs();
+      setLogs(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Gagal memuat audit logs:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchLogs = async () => {
-      try {
-        const data = await adminService.getAuditLogs();
-        setLogs(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error("Gagal memuat audit logs:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchLogs();
   }, []);
+
+  const handlePruneLogs = async () => {
+    setIsPruning(true);
+    try {
+        // Hapus log yang lebih tua dari 1 tahun
+        const res = await adminService.pruneLogs(365); 
+        
+        setToastMsg(res.message);
+        setShowToast(true);
+        setIsConfirmOpen(false);
+        fetchLogs(); // Refresh data
+    } catch (error) {
+        console.error("Gagal prune logs:", error);
+        alert("Gagal membersihkan log: " + (error.response?.data?.message || error.message));
+    } finally {
+        setIsPruning(false);
+    }
+  };
 
   const filteredLogs = logs.filter(log => 
     (log.action || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -27,12 +54,11 @@ const AuditLogPage = () => {
     (log.details || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Helper untuk warna badge aksi
   const getActionColor = (action) => {
     const act = (action || '').toUpperCase();
-    if (act.includes('DELETE')) return 'bg-red-100 text-red-700 border-red-200';
+    if (act.includes('DELETE') || act.includes('PRUNE')) return 'bg-red-100 text-red-700 border-red-200';
     if (act.includes('UPDATE') || act.includes('EDIT')) return 'bg-amber-100 text-amber-700 border-amber-200';
-    if (act.includes('LOGIN')) return 'bg-emerald-100 text-emerald-700 border-emerald-200';
+    if (act.includes('LOGIN') || act.includes('ASSIGN')) return 'bg-emerald-100 text-emerald-700 border-emerald-200';
     return 'bg-blue-50 text-blue-700 border-blue-200';
   };
 
@@ -46,9 +72,19 @@ const AuditLogPage = () => {
   return (
     <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Audit Log</h1>
-        <p className="text-slate-500 mt-1">Rekaman aktivitas dan keamanan sistem</p>
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+        <div>
+            <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Audit Log</h1>
+            <p className="text-slate-500 mt-1">Rekaman aktivitas dan keamanan sistem</p>
+        </div>
+        {/* Tombol Bersihkan Log */}
+        <button 
+            onClick={() => setIsConfirmOpen(true)}
+            className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg hover:bg-red-100 transition-colors font-medium text-sm"
+        >
+            <Eraser className="w-4 h-4" />
+            Bersihkan Log Lama
+        </button>
       </div>
 
       {/* Search Bar */}
@@ -119,6 +155,23 @@ const AuditLogPage = () => {
           </div>
         )}
       </div>
+
+      <Toast 
+        isVisible={showToast} 
+        message={toastMsg} 
+        onClose={() => setShowToast(false)} 
+      />
+
+      <ConfirmationModal
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        onConfirm={handlePruneLogs}
+        title="Bersihkan Log Lama"
+        message="Apakah Anda yakin ingin menghapus log aktivitas yang lebih tua dari 30 hari? Tindakan ini tidak dapat dibatalkan, namun akan meningkatkan performa database."
+        type="danger"
+        confirmLabel="Bersihkan Log"
+        isLoading={isPruning}
+      />
     </div>
   );
 };

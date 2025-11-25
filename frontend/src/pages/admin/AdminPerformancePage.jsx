@@ -77,7 +77,7 @@ const AdminPerformancePage = () => {
       {/* Highlights Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         {/* Top Sales */}
-        <div className="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
+        <div className="bg-linear-to-br from-yellow-400 to-orange-500 rounded-xl p-6 text-white shadow-lg relative overflow-hidden">
             <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="p-2 bg-white/20 rounded-lg"><Trophy className="w-6 h-6" /></div>

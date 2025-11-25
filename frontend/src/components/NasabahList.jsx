@@ -193,7 +193,7 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                 <div className="w-8 h-8 flex items-center justify-center bg-slate-100 rounded-full text-xs font-bold text-slate-600 shrink-0">
                     {startIndex + index + 1}
                 </div>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: '#184b86' }}>
+                <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: '#184b86' }}>
                   <span className="text-base font-semibold text-white">{(nasabah.nama || '?').charAt(0)}</span>
                 </div>
                 <div className="flex-1 min-w-0">

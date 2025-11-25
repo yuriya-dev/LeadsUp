@@ -9,7 +9,7 @@ import {
   Menu,
   X,
   Building2,
-  User // [BARU] Import icon User
+  User
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ConfirmationModal from './modal/ConfirmationModal'; 
@@ -17,7 +17,6 @@ import ConfirmationModal from './modal/ConfirmationModal';
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
-  // Ambil objek 'user' dari context
   const { logout, user } = useAuth();
   
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -26,10 +25,8 @@ const Layout = () => {
   const mainContentRef = useRef(null);
 
   // --- LOGIKA DATA USER DINAMIS ---
-  // Ambil data dari metadata Supabase Auth
   const displayName = user?.user_metadata?.full_name || 'Sales User';
   const displayEmail = user?.email || 'sales@bank.com';
-  // Gunakan avatar dari metadata jika ada, set null jika tidak ada (agar fallback ke icon)
   const displayAvatar = user?.user_metadata?.avatar_url || null;
 
   useEffect(() => {
@@ -53,11 +50,27 @@ const Layout = () => {
     }
   };
 
-  const navigationItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
-    { id: 'nasabah', label: 'Leads', icon: Users, path: '/nasabah' },
-    { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/analytics' },
-    { id: 'settings', label: 'Settings', icon: Settings, path: '/settings' },
+  // [PERUBAHAN] Struktur Menu dengan Kategori
+  const navigationGroups = [
+    {
+      category: "Utama",
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, path: '/dashboard' },
+      ]
+    },
+    {
+      category: "Prospek",
+      items: [
+        { id: 'nasabah', label: 'Daftar Leads', icon: Users, path: '/nasabah' },
+        { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/analytics' },
+      ]
+    },
+    {
+      category: "System",
+      items: [
+        { id: 'settings', label: 'Pengaturan', icon: Settings, path: '/settings' },
+      ]
+    }
   ];
 
   return (
@@ -85,10 +98,9 @@ const Layout = () => {
           <div className="border-t border-slate-200"></div>
         </div>
 
-        {/* Profile Sales Section (DINAMIS) */}
+        {/* Profile Sales Section */}
         <div className="px-6 py-6">
           <div className="flex flex-col items-center text-center">
-            {/* Container Foto Profil */}
             <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-slate-100 shadow-sm bg-slate-100 flex items-center justify-center">
               {displayAvatar ? (
                 <img 
@@ -100,42 +112,54 @@ const Layout = () => {
                 <User className="w-12 h-12 text-slate-400" />
               )}
             </div>
-            
-            {/* Nama dari Database */}
             <h3 className="text-base font-bold text-blue-900 mb-1 uppercase px-2 w-full truncate">
               {displayName}
             </h3>
-            {/* Email dari Database */}
             <p className="text-xs text-slate-500 w-full truncate px-2" title={displayEmail}>
               {displayEmail}
             </p>
+            {/* Badge Role Sales */}
+            <span className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 text-blue-800">
+              Sales Agent
+            </span>
           </div>
         </div>
 
-        <nav className="px-3 space-y-1">
-          {navigationItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname.startsWith(item.path);
-            return (
-              <Link
-                key={item.id}
-                to={item.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 group ${
-                  isActive 
-                    ? 'text-white shadow-md' 
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-                style={isActive ? { backgroundColor: '#184b86' } : {}}
-              >
-                <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-700'}`} />
-                <span className="font-medium text-sm">{item.label}</span>
-              </Link>
-            );
-          })}
+        {/* [PERUBAHAN] Navigation dengan Kategori */}
+        <nav className="px-3 space-y-6 mb-20">
+          {navigationGroups.map((group, idx) => (
+            <div key={idx}>
+              {/* Judul Kategori */}
+              <h3 className="px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                {group.category}
+              </h3>
+              <div className="space-y-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = location.pathname.startsWith(item.path);
+                  return (
+                    <Link
+                      key={item.id}
+                      to={item.path}
+                      onClick={() => setSidebarOpen(false)}
+                      className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 group ${
+                        isActive 
+                          ? 'text-white shadow-md' 
+                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      }`}
+                      style={isActive ? { backgroundColor: '#184b86' } : {}}
+                    >
+                      <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-700'}`} />
+                      <span className="font-medium text-sm">{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4">
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100">
           <button 
             onClick={handleLogoutClick}
             className="flex items-center justify-center gap-3 w-full px-4 py-3 bg-white text-blue-900 border-2 border-blue-900 rounded-lg hover:bg-blue-50 transition-all duration-200 font-medium"

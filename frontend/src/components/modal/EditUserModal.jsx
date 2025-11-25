@@ -115,7 +115,7 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 flex-shrink-0">
+        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">
           <h3 className="font-bold text-slate-800 text-lg">
             {isSelfEdit ? 'Edit Profil Saya' : 'Edit Sales Agent'}
           </h3>
@@ -239,7 +239,7 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
         </form>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-slate-100 bg-slate-50 flex-shrink-0">
+        <div className="p-6 border-t border-slate-100 bg-slate-50 shrink-0">
             <div className="flex gap-3">
                 <button
                 type="button"

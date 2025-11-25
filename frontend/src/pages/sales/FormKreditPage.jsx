@@ -1,17 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, FileText } from 'lucide-react';
-import { mockNasabah } from '../data/mockData';
+import { ArrowLeft, Save, FileText, Loader2 } from 'lucide-react';
+import leadService from '../../services/leadService';
+import Toast from '../../components/Toast';
 
 const FormKreditPage = () => {
   const { nasabahId } = useParams();
   const navigate = useNavigate();
   
-  const nasabah = nasabahId ? mockNasabah.find(n => n.id === nasabahId) : null;
+  const [isLoading, setIsLoading] = useState(!!nasabahId);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showToast, setShowToast] = useState(false);
 
   const [formData, setFormData] = useState({
-    namaNasabah: nasabah?.nama || '',
-    telepon: nasabah?.telepon || '',
+    namaNasabah: '',
+    telepon: '',
     jenisKredit: '',
     jumlahPengajuan: '',
     tenor: '',
@@ -20,6 +23,27 @@ const FormKreditPage = () => {
     catatan: ''
   });
 
+  useEffect(() => {
+    if (nasabahId) {
+      const fetchLeadData = async () => {
+        try {
+          const data = await leadService.getLeadById(nasabahId);
+          setFormData(prev => ({
+            ...prev,
+            namaNasabah: data.nama || '',
+            telepon: data.telepon || '',
+          }));
+        } catch (error) {
+          console.error("Gagal mengambil data nasabah:", error);
+          alert("Gagal memuat data nasabah.");
+        } finally {
+          setIsLoading(false);
+        }
+      };
+      fetchLeadData();
+    }
+  }, [nasabahId]);
+
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -27,11 +51,45 @@ const FormKreditPage = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('Form pengajuan kredit berhasil disimpan!');
-    navigate('/nasabah');
+    setIsSubmitting(true);
+
+    try {
+        // Mapping nama field state ke nama kolom database (snake_case)
+        const payload = {
+            lead_id: nasabahId || null,
+            nama_nasabah: formData.namaNasabah,
+            telepon: formData.telepon,
+            jenis_kredit: formData.jenisKredit,
+            jumlah_pengajuan: parseFloat(formData.jumlahPengajuan),
+            tenor: parseInt(formData.tenor),
+            tujuan_kredit: formData.tujuanKredit,
+            penghasilan_bulanan: parseFloat(formData.penghasilanBulanan),
+            catatan: formData.catatan
+        };
+
+        await leadService.submitCredit(payload);
+        
+        setShowToast(true);
+        // Delay sedikit sebelum navigasi agar toast terlihat
+        setTimeout(() => {
+             navigate('/nasabah');
+        }, 1500);
+    } catch (error) {
+        console.error("Gagal submit kredit:", error);
+        alert("Gagal menyimpan pengajuan kredit: " + (error.response?.data?.message || error.message));
+        setIsSubmitting(false);
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
@@ -40,7 +98,7 @@ const FormKreditPage = () => {
         <div className="mb-4 sm:mb-6 pb-3 sm:pb-4 border-b border-slate-200">
           <button 
             onClick={() => navigate(-1)}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-3 sm:mb-4"
+            className="flex items-center gap-2 text-gray-600 hover:text-gray-800 mb-3 sm:mb-4 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="text-sm sm:text-base">Kembali</span>
@@ -74,7 +132,8 @@ const FormKreditPage = () => {
                     value={formData.namaNasabah}
                     onChange={handleChange}
                     required
-                    className="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    readOnly={!!nasabahId} 
+                    className={`w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${nasabahId ? 'bg-gray-50 cursor-not-allowed' : ''}`}
                   />
                 </div>
                 <div>
@@ -87,7 +146,8 @@ const FormKreditPage = () => {
                     value={formData.telepon}
                     onChange={handleChange}
                     required
-                    className="w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    readOnly={!!nasabahId}
+                    className={`w-full px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${nasabahId ? 'bg-gray-50 cursor-not-allowed' : ''}`}
                   />
                 </div>
               </div>
@@ -203,15 +263,17 @@ const FormKreditPage = () => {
             <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-4">
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm sm:text-base transition-colors"
+                disabled={isSubmitting}
+                className="flex items-center justify-center gap-2 px-6 py-2.5 sm:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-sm sm:text-base transition-colors disabled:opacity-70 disabled:cursor-not-allowed"
               >
-                <Save className="w-4 h-4 sm:w-5 sm:h-5" />
-                Simpan Pengajuan
+                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4 sm:w-5 sm:h-5" />}
+                {isSubmitting ? 'Menyimpan...' : 'Simpan Pengajuan'}
               </button>
               <button
                 type="button"
                 onClick={() => navigate(-1)}
                 className="px-6 py-2.5 sm:py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium text-sm sm:text-base transition-colors"
+                disabled={isSubmitting}
               >
                 Batal
               </button>
@@ -219,6 +281,13 @@ const FormKreditPage = () => {
           </div>
         </form>
         </div>
+
+        <Toast 
+          message="Pengajuan kredit berhasil dikirim!"
+          isVisible={showToast}
+          onClose={() => setShowToast(false)}
+          duration={2000}
+        />
       </div>
     </div>
   );

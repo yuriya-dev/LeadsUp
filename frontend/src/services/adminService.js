@@ -13,9 +13,14 @@ const adminService = {
     return response.data;
   },
 
-  // [PENTING] Fungsi ini yang hilang sebelumnya
+  // Ambil Audit Logs
   getAuditLogs: async () => {
     const response = await api.get('/admin/audit-logs');
+    return response.data;
+  },
+
+  pruneLogs: async (days) => {
+    const response = await api.delete('/admin/audit-logs', { data: { days } });
     return response.data;
   }
 };

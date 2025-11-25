@@ -4,51 +4,7 @@ import { ArrowLeft, RefreshCcw, Trash2, Search, Archive, Loader2, AlertTriangle 
 import leadService from '../../services/leadService';
 import Toast from '../../components/Toast'; 
 
-// Komponen Modal Konfirmasi Internal
-const ConfirmationModal = ({ isOpen, onClose, onConfirm, title, message, type = 'neutral', isLoading }) => {
-  if (!isOpen) return null;
-  
-  return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 scale-100 animate-in zoom-in-95 duration-200">
-        <div className="flex items-center gap-3 mb-4">
-          <div className={`p-3 rounded-full ${type === 'danger' ? 'bg-red-100' : 'bg-emerald-100'}`}>
-            {type === 'danger' ? (
-              <AlertTriangle className={`w-6 h-6 ${type === 'danger' ? 'text-red-600' : 'text-emerald-600'}`} />
-            ) : (
-              <RefreshCcw className="w-6 h-6 text-emerald-600" />
-            )}
-          </div>
-          <h3 className="text-lg font-bold text-slate-800">{title}</h3>
-        </div>
-        
-        <p className="text-slate-600 mb-6 leading-relaxed">
-          {message}
-        </p>
-        
-        <div className="flex gap-3 justify-end">
-          <button
-            onClick={onClose}
-            disabled={isLoading}
-            className="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-lg font-medium transition-colors disabled:opacity-50"
-          >
-            Batal
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={isLoading}
-            className={`px-4 py-2 text-white rounded-lg font-medium transition-colors flex items-center gap-2 disabled:opacity-70 ${
-              type === 'danger' ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'
-            }`}
-          >
-            {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-            {type === 'danger' ? 'Hapus Permanen' : 'Pulihkan'}
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-};
+import ConfirmationModal from '../../components/modal/ConfirmationModal'; // [BARU] Import dari komponen reusable
 
 const ArchivedLeadsPage = () => {
   const navigate = useNavigate();
@@ -65,8 +21,8 @@ const ArchivedLeadsPage = () => {
     isOpen: false,
     title: '',
     message: '',
-    type: 'neutral', // 'success' | 'danger'
-    action: null, // Function to execute
+    type: 'neutral',
+    action: null,
     isLoading: false
   });
 
@@ -125,7 +81,7 @@ const ArchivedLeadsPage = () => {
       closeConfirmModal();
     } catch (error) {
       console.error("Gagal memulihkan lead:", error);
-      alert("Terjadi kesalahan saat memulihkan lead."); // Fallback alert for critical error
+      alert("Terjadi kesalahan saat memulihkan lead.");
       closeConfirmModal();
     }
   };
@@ -290,7 +246,7 @@ const ArchivedLeadsPage = () => {
           message={toastMessage}
           isVisible={showToast}
           onClose={() => setShowToast(false)}
-          duration={3000} // Durasi tampil 3 detik
+          duration={3000}
         />
 
       </div>
