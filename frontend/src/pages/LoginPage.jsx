@@ -37,6 +37,10 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <Helmet>
+        <title>Login | Bank Portal</title>
+      </Helmet>
+      
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl overflow-hidden">
         {/* Header Section */}
         <div className="bg-[#184b86] p-8 text-center">

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { User, Mail, Lock, Moon, Sun, LogOut, Bell, Shield, Globe, Loader2, Camera, Edit2, Eye, EyeOff, ChevronRight } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+
 import { useAuth } from '../context/AuthContext'; 
 import Toast from '../components/Toast'; 
 import ConfirmationModal from '../components/modal/ConfirmationModal';
-import EditUserModal from '../components/modal/EditUserModal'; // Import Modal Edit
+import EditUserModal from '../components/modal/EditUserModal';
 
 const SettingsPage = () => {
   const { user, logout, updatePassword, verifyOldPassword, refreshUser } = useAuth();
@@ -133,6 +135,9 @@ const SettingsPage = () => {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
+      <Helmet>
+        <title>Settings | Bank Portal</title>
+      </Helmet>
       <div className="responsive-container p-4 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}

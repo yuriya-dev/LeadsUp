@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { BarChart3, Trophy, Target, TrendingUp, Download, Loader2 } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell } from 'recharts';
+import { Helmet } from 'react-helmet-async';
+
 import adminService from '../../services/adminService';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -58,6 +60,10 @@ const AdminPerformancePage = () => {
 
   return (
     <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+      <Helmet>
+        <title>Admin Performance | Bank Portal</title>
+      </Helmet>
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>

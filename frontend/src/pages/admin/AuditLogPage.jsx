@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Calendar, User, ShieldAlert, Loader2, Eraser, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+
 import adminService from '../../services/adminService';
 import ConfirmationModal from '../../components/modal/ConfirmationModal';
 import Toast from '../../components/Toast';
@@ -103,6 +105,9 @@ const AuditLogPage = () => {
 
   return (
     <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+      <Helmet>
+        <title>Audit Log | Bank Portal</title>
+      </Helmet>
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
             <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Audit Log</h1>

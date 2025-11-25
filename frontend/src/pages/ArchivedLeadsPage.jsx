@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, RefreshCcw, Trash2, Search, Archive, Loader2, AlertTriangle } from 'lucide-react';
-import leadService from '../../services/leadService';
-import Toast from '../../components/Toast'; 
+import leadService from '../services/leadService';
+import Toast from '../components/Toast'; 
 
-import ConfirmationModal from '../../components/modal/ConfirmationModal'; // [BARU] Import dari komponen reusable
+import ConfirmationModal from '../components/modal/ConfirmationModal'; // [BARU] Import dari komponen reusable
 
 const ArchivedLeadsPage = () => {
   const navigate = useNavigate();
@@ -110,7 +110,7 @@ const ArchivedLeadsPage = () => {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
-      <div className="p-4 sm:p-6 max-w-7xl mx-auto">
+      <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}
         <div className="mb-6">

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Loader2, Megaphone, AlertTriangle, CheckCircle, Info } from 'lucide-react';
 import adminService from '../../services/adminService';
 
@@ -9,6 +9,15 @@ const CreateAnnouncementModal = ({ isOpen, onClose, onSaveSuccess }) => {
     type: 'info'
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  // [BARU] Handle Escape Key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -28,8 +37,14 @@ const CreateAnnouncementModal = ({ isOpen, onClose, onSaveSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={onClose} // [BARU] Backdrop Click
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden"
+        onClick={(e) => e.stopPropagation()} // [BARU] Stop Propagation
+      >
         <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
           <h3 className="font-bold text-slate-800 text-lg flex items-center gap-2">
             <Megaphone className="w-5 h-5 text-blue-600" />

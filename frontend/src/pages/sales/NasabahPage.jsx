@@ -192,6 +192,10 @@ const NasabahPage = () => {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
+      <Helmet>
+        <title>Daftar Leads | Bank Portal</title>
+      </Helmet>
+
       {/* Backdrop Mobile */}
       {(filterOpen || sortOpen) && (
         <div className="fixed inset-0 bg-black/20 z-40 sm:hidden" onClick={() => { setFilterOpen(false); setSortOpen(false); }} />

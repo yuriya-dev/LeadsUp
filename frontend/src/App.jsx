@@ -1,5 +1,6 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { HelmetProvider } from 'react-helmet-async';
 
 // Components
 import Layout from './components/Layout';
@@ -17,7 +18,7 @@ import NasabahPage from './pages/sales/NasabahPage';
 import AnalyticsPage from './pages/sales/AnalyticsPage';
 import SettingsPage from './pages/SettingsPage';
 import FormKreditPage from './pages/sales/FormKreditPage';
-import ArchivedLeadsPage from './pages/sales/ArchivedLeadsPage';
+import ArchivedLeadsPage from './pages/ArchivedLeadsPage';
 
 // Pages - Admin
 import UserManagementPage from './pages/admin/UserManagementPage';
@@ -132,6 +133,7 @@ function AppRoutes() {
         <Route path="performance" element={<AdminPerformancePage />} />
         <Route path="audit-logs" element={<AuditLogPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route path="arsip" element={<ArchivedLeadsPage />} />
         
         <Route path="*" element={<div className="p-8 text-slate-500">Halaman Tidak Ditemukan</div>} />
       </Route>
@@ -144,11 +146,13 @@ function AppRoutes() {
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <AppRoutes />
-      </Router>
-    </AuthProvider>
+    <HelmetProvider>
+      <AuthProvider>
+        <Router>
+          <AppRoutes />
+        </Router>
+      </AuthProvider>
+    </HelmetProvider>
   );
 }
 

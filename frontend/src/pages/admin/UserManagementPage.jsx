@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Search, UserPlus, Trash2, Shield, Mail, Calendar, Loader2, Edit2, User } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+
 import userService from '../../services/userService';
 import Toast from '../../components/Toast';
 import AddUserModal from '../../components/modal/AddUserModal';
-import EditUserModal from '../../components/modal/EditUserModal'; // [BARU] Import
+import EditUserModal from '../../components/modal/EditUserModal';
 
 const UserManagementPage = () => {
   const [users, setUsers] = useState([]);
@@ -70,6 +72,9 @@ const UserManagementPage = () => {
 
   return (
     <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+      <Helmet>
+        <title>User Management | Bank Portal</title>
+      </Helmet>
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>

@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, TrendingUp, Users, Clock, Target, Loader2, Megaphone, Bell, Info } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+
 import leadService from '../../services/leadService';
 import NasabahList from '../../components/NasabahList';
 import DetailModal from '../../components/modal/DetailModal';
@@ -87,6 +89,10 @@ const DashboardPage = () => {
 
   return (
     <div className="min-h-screen bg-liner-to-br from-slate-50 to-slate-100">
+      <Helmet>
+        <title>Dashboard | Bank Portal</title>
+      </Helmet>
+
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200">

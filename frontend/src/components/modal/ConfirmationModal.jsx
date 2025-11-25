@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { AlertTriangle, RefreshCcw, Loader2, LogOut } from 'lucide-react';
 
 const ConfirmationModal = ({ 
@@ -7,20 +7,27 @@ const ConfirmationModal = ({
   onConfirm, 
   title, 
   message, 
-  type = 'neutral', // 'neutral', 'danger', 'success'
+  type = 'neutral', 
   isLoading = false,
   confirmLabel = 'Ya, Lanjutkan'
 }) => {
+  
+  // [BARU] Handle Escape Key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const getIcon = () => {
     switch (type) {
-      case 'danger':
-        return <AlertTriangle className="w-6 h-6 text-red-600" />;
-      case 'success':
-        return <RefreshCcw className="w-6 h-6 text-emerald-600" />;
-      default:
-        return <LogOut className="w-6 h-6 text-blue-600" />;
+      case 'danger': return <AlertTriangle className="w-6 h-6 text-red-600" />;
+      case 'success': return <RefreshCcw className="w-6 h-6 text-emerald-600" />;
+      default: return <LogOut className="w-6 h-6 text-blue-600" />;
     }
   };
 
@@ -41,8 +48,14 @@ const ConfirmationModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 scale-100 animate-in zoom-in-95 duration-200">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200"
+      onClick={onClose} // [BARU] Backdrop Click
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6 scale-100 animate-in zoom-in-95 duration-200"
+        onClick={(e) => e.stopPropagation()} // [BARU] Stop Propagation
+      >
         <div className="flex items-center gap-3 mb-4">
           <div className={`p-3 rounded-full ${getBgIconColor()}`}>
             {getIcon()}

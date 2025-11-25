@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Phone, X, User, Briefcase, MapPin, Heart, Calendar, FileText, Activity, MessageCircle, Archive, RefreshCcw, Loader2, ClipboardList } from 'lucide-react'; 
+import { Phone, X, User, Briefcase, MapPin, Heart, Calendar, FileText, Activity, MessageCircle, Archive } from 'lucide-react'; 
 import leadService from '../../services/leadService';
 import ConfirmationModal from './ConfirmationModal';
 
@@ -42,6 +42,15 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
   const navigate = useNavigate();
   const [confirmModal, setConfirmModal] = useState({ isOpen: false, isLoading: false });
   
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !nasabah) return null;
 
   const ICON_COLOR = '#184b86';
@@ -59,20 +68,10 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
         return val.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     }
 
-    // [PERBAIKAN] Formatter Telepon yang Lebih Pintar
     if (field.key === 'telepon') {
-        let phone = val.toString().replace(/\D/g, ''); // Hapus semua non-digit
-        
-        // Jika diawali 0, ganti jadi 62. Jika diawali 8, tambah 62.
-        if (phone.startsWith('0')) {
-            phone = '62' + phone.slice(1);
-        } else if (phone.startsWith('8')) {
-            phone = '62' + phone;
-        }
-        // Jika sudah 62 atau format lain, biarkan dulu
-        
-        // Format: +62 812 3456 7890
-        return `+${phone.replace(/(\d{2})(\d{3,4})(\d{4})(\d{3,})?/, '$1 $2 $3 $4').trim()}`; 
+        let phone = val.toString().replace(/\D/g, '');
+        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
+        return `+${phone.replace(/(\d{2})(\d{3,4})(\d{4,})/, '$1 $2 $3')}`; 
     }
 
     return `${val}${field.suffix || ''}`;
@@ -81,8 +80,6 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
   const handleWhatsApp = () => {
     let phone = (nasabah.telepon || '').toString().replace(/\D/g, '');
     if (phone.startsWith('0')) phone = '62' + phone.slice(1);
-    else if (phone.startsWith('8')) phone = '62' + phone;
-    
     const message = `Halo Bpk/Ibu ${nasabah.nama}, saya dari Bank XYZ ingin menawarkan program deposito spesial.`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -103,8 +100,14 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
 
   return (
     <>
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto flex flex-col">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
+      onClick={onClose} // [BARU] Backdrop click
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto flex flex-col"
+        onClick={(e) => e.stopPropagation()} // [BARU] Stop propagation
+      >
         {/* Header */}
         <div className="sticky top-0 p-4 sm:p-6 flex items-center justify-between bg-[#184b86] z-10 shrink-0 rounded-t-xl">
           <div className="min-w-0 flex-1">
@@ -148,7 +151,7 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
         
         {/* Footer Actions */}
         <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-200 shrink-0 grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-3">
-          {/* Baris 1 Tombol */}
+          {/* ... (Tombol-tombol sama seperti sebelumnya) ... */}
           <button
              onClick={() => setConfirmModal({ isOpen: true, isLoading: false })}
              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition-colors text-sm col-span-1"
@@ -165,10 +168,8 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
              <FileText className="w-4 h-4" /> <span className="hidden sm:inline">Kredit</span>
           </button>
 
-          {/* Spacer di Desktop */}
           <div className="hidden sm:block sm:flex-1"></div>
 
-          {/* Baris 2 Tombol */}
           <button
             onClick={handleWhatsApp}
             className="flex items-center justify-center gap-2 px-4 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium transition-colors text-sm shadow-sm col-span-1"
@@ -188,7 +189,6 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
       </div>
     </div>
 
-    {/* Modal Konfirmasi Arsip */}
     <ConfirmationModal
         isOpen={confirmModal.isOpen}
         onClose={() => setConfirmModal({ ...confirmModal, isOpen: false })}

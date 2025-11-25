@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Users, Target, TrendingUp, BarChart3, Briefcase, Loader2, Database, Server, Activity, Clock, Bell, Megaphone, Info, Plus } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+
 import adminService from '../../services/adminService';
 import KPICard from '../../components/analytics/KPICard';
 import CreateAnnouncementModal from '../../components/modal/CreateAnnouncementModal';
@@ -116,6 +118,10 @@ const AdminDashboardPage = () => {
 
   return (
     <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+      <Helmet>
+        <title>Dashboard Admin | Bank Portal</title>
+      </Helmet>
+
       {/* Header */}
       <div className="mb-8">
         <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Admin Dashboard</h1>

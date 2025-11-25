@@ -3,7 +3,6 @@ import { X, Loader2 } from 'lucide-react';
 import leadService from '../../services/leadService';
 
 const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
-  // State awal kosong
   const [formData, setFormData] = useState({
     ketertarikan: '',
     statusKontak: 'not-contacted',
@@ -12,19 +11,26 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // EFFECT: Mengisi form saat modal dibuka atau data nasabah berubah
   useEffect(() => {
     if (isOpen && nasabah) {
       setFormData({
-        // Ambil dari props nasabah (database), atau fallback ke default
         ketertarikan: nasabah.ketertarikan || '',
-        // Mapping: Database pakai snake_case (status_kontak), State pakai camelCase
         statusKontak: nasabah.status_kontak || 'not-contacted', 
-        alasanTidakTertarik: '', // Jika Anda punya kolom khusus di DB, isi di sini
+        alasanTidakTertarik: '', 
         catatan: nasabah.catatan || ''
       });
     }
   }, [isOpen, nasabah]);
+
+  // [BARU] Handle Escape Key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen || !nasabah) return null;
 
@@ -33,7 +39,6 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
     setFormData({
       ...formData,
       [name]: value,
-      // Reset alasan jika ketertarikan berubah dari tidak-tertarik
       ...(name === 'ketertarikan' && value !== 'tidak-tertarik' ? { alasanTidakTertarik: '' } : {})
     });
   };
@@ -47,11 +52,9 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
         status_kontak: formData.statusKontak,
         ketertarikan: formData.ketertarikan,
         catatan: formData.catatan,
-        // Update tanggal interaksi terakhir
         updated_at: new Date().toISOString() 
       };
 
-      // Jika ada alasan penolakan, bisa digabung ke catatan atau field khusus
       if (formData.ketertarikan === 'tidak-tertarik' && formData.alasanTidakTertarik) {
           payload.catatan = `[Alasan: ${formData.alasanTidakTertarik}] ${formData.catatan}`;
       }
@@ -69,8 +72,14 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
+      onClick={onClose} // [BARU] Close on Backdrop Click
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()} // [BARU] Prevent Close on Content Click
+      >
         <div className="sticky top-0 p-4 sm:p-6 flex items-center justify-between rounded-t-xl" style={{ background: '#184b86' }}>
           <div className="min-w-0 flex-1">
             <h2 className="text-lg sm:text-xl font-bold text-white truncate">Aksi Lead</h2>
@@ -82,6 +91,7 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 sm:space-y-5">
+          {/* ... (Isi form tetap sama) ... */}
           <div>
             <label className="block text-sm font-semibold text-slate-700 mb-2">Ketertarikan <span className="text-red-500">*</span></label>
             <select name="ketertarikan" value={formData.ketertarikan} onChange={handleChange} required className="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500">

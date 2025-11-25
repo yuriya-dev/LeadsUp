@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Loader2, User, Mail, Lock, Shield, Image as ImageIcon, UploadCloud } from 'lucide-react';
 import userService from '../../services/userService';
-import supabase from '../../config/supabase'; // Pastikan import supabase client
+import supabase from '../../config/supabase'; 
 
 const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = false }) => {
   const [formData, setFormData] = useState({
@@ -11,11 +11,8 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
     role: 'sales',
     avatar_url: ''
   });
-  
-  // State untuk file upload
   const [avatarFile, setAvatarFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
-  
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -28,14 +25,24 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
         role: user.role || 'sales',
         avatar_url: user.avatar_url || ''
       });
-      // Reset file state saat modal dibuka
       setAvatarFile(null);
       setPreviewUrl(user.avatar_url || '');
     }
   }, [user, isOpen]);
 
+  // [BARU] Handle Escape Key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !user) return null;
 
+  // ... (Logika helper sama) ...
   const userRole = (user.role || '').toLowerCase();
   const isAdmin = userRole === 'admin';
   const isEmailLocked = isSelfEdit && !isAdmin;
@@ -46,38 +53,25 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Handle pemilihan file dari komputer
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-        if (file.size > 2 * 1024 * 1024) { // Limit 2MB
+        if (file.size > 2 * 1024 * 1024) { 
             alert("Ukuran file maksimal 2MB");
             return;
         }
         setAvatarFile(file);
-        // Buat preview lokal agar user bisa melihat gambar sebelum upload
         setPreviewUrl(URL.createObjectURL(file));
     }
   };
 
-  // Fungsi Upload ke Supabase Storage
   const uploadAvatarToSupabase = async (file) => {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
       const filePath = `${fileName}`;
-
-      // 1. Upload File
-      const { error: uploadError } = await supabase.storage
-          .from('avatars') // Pastikan bucket 'avatars' sudah dibuat di Supabase
-          .upload(filePath, file);
-
+      const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, file);
       if (uploadError) throw uploadError;
-
-      // 2. Ambil Public URL
-      const { data } = supabase.storage
-          .from('avatars')
-          .getPublicUrl(filePath);
-
+      const { data } = supabase.storage.from('avatars').getPublicUrl(filePath);
       return data.publicUrl;
   };
 
@@ -88,20 +82,11 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
 
     try {
       let finalAvatarUrl = formData.avatar_url;
-
-      // Jika ada file baru dipilih, upload dulu
       if (avatarFile) {
           finalAvatarUrl = await uploadAvatarToSupabase(avatarFile);
       }
-
-      // Update data user dengan URL gambar baru (jika ada)
-      const updatedData = {
-          ...formData,
-          avatar_url: finalAvatarUrl
-      };
-
+      const updatedData = { ...formData, avatar_url: finalAvatarUrl };
       await userService.updateUser(user.id, updatedData);
-      
       onSaveSuccess(); 
       onClose();
     } catch (err) {
@@ -113,9 +98,15 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]">
-        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 shrink-0">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={onClose} // [BARU] Backdrop
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]"
+        onClick={(e) => e.stopPropagation()} // [BARU] Stop prop
+      >
+        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 flex-shrink-0">
           <h3 className="font-bold text-slate-800 text-lg">
             {isSelfEdit ? 'Edit Profil Saya' : 'Edit Sales Agent'}
           </h3>
@@ -131,7 +122,6 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
             </div>
           )}
 
-          {/* Upload Foto Section */}
           <div className="flex flex-col items-center mb-4">
              <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 bg-slate-50 mb-3 relative group">
                 {previewUrl ? (
@@ -141,21 +131,11 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
                         <User className="w-12 h-12" />
                     </div>
                 )}
-                
-                {/* Overlay saat hover */}
                 <label htmlFor="avatar-upload" className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                     <UploadCloud className="w-8 h-8 text-white" />
                 </label>
              </div>
-             
-             <input 
-                id="avatar-upload" 
-                type="file" 
-                accept="image/*" 
-                onChange={handleFileChange} 
-                className="hidden" 
-             />
-             
+             <input id="avatar-upload" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
              <label htmlFor="avatar-upload" className="text-sm text-blue-600 font-medium cursor-pointer hover:text-blue-700">
                 {avatarFile ? 'Ganti Foto' : 'Upload Foto Baru'}
              </label>

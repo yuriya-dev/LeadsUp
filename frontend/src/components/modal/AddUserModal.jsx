@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { X, Loader2, User, Mail, Lock, Shield } from 'lucide-react';
 import userService from '../../services/userService';
 
@@ -11,6 +11,16 @@ const AddUserModal = ({ isOpen, onClose, onSaveSuccess }) => {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+
+  // [BARU] Handle Escape Key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -37,9 +47,15 @@ const AddUserModal = ({ isOpen, onClose, onSaveSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
-        {/* Header */}
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={onClose} // [BARU] Backdrop click
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden"
+        onClick={(e) => e.stopPropagation()} // [BARU] Stop propagation
+      >
+        {/* ... (Isi Modal sama) ... */}
         <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
           <h3 className="font-bold text-slate-800 text-lg">Tambah Anggota Tim</h3>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -47,7 +63,6 @@ const AddUserModal = ({ isOpen, onClose, onSaveSuccess }) => {
           </button>
         </div>
 
-        {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
             <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200">
@@ -70,7 +85,8 @@ const AddUserModal = ({ isOpen, onClose, onSaveSuccess }) => {
               />
             </div>
           </div>
-
+          
+          {/* ... field lainnya (Email, Password, Role) ... */}
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
             <div className="relative">

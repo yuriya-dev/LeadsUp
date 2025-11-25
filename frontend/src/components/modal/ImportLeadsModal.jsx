@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { X, Upload, FileSpreadsheet, Loader2, Download, AlertCircle } from 'lucide-react';
 import leadService from '../../services/leadService';
 
@@ -8,8 +8,18 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   const [error, setError] = useState('');
   const fileInputRef = useRef(null);
 
+  // [BARU] Handle Escape Key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
+  // ... (Logika file handling sama) ...
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile && selectedFile.type === "text/csv") {
@@ -21,24 +31,17 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
     }
   };
 
-  // Fungsi parsing CSV ke JSON yang lebih lengkap
   const parseCSV = (text) => {
     const lines = text.split('\n');
-    // Bersihkan header dari tanda kutip dan spasi berlebih
     const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, '')); 
     const result = [];
-
     for (let i = 1; i < lines.length; i++) {
-      if (!lines[i].trim()) continue; // Skip baris kosong
-      
+      if (!lines[i].trim()) continue; 
       const obj = {};
       const currentline = lines[i].split(',');
-
       for (let j = 0; j < headers.length; j++) {
         const headerLower = headers[j].toLowerCase();
         let val = currentline[j] ? currentline[j].trim().replace(/"/g, '') : '';
-        
-        // Mapping Header CSV ke Nama Kolom Database (snake_case)
         if (headerLower.includes('nama')) obj['nama'] = val;
         else if (headerLower.includes('telepon') || headerLower.includes('nomor')) obj['telepon'] = val;
         else if (headerLower.includes('pekerjaan')) obj['pekerjaan'] = val;
@@ -49,7 +52,7 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
         else if (headerLower.includes('nikah') || headerLower.includes('kawin')) obj['status_pernikahan'] = val;
         else if (headerLower.includes('prioritas')) obj['prioritas'] = val;
         else if (headerLower.includes('probabilitas') || headerLower.includes('skor')) obj['probabilitas_ml'] = val;
-        else if (headerLower.includes('saldo') || headerLower.includes('balance') || headerLower.includes('revenue')) obj['saldo'] = val;
+        else if (headerLower.includes('saldo') || headerLower.includes('balance')) obj['saldo'] = val;
       }
       result.push(obj);
     }
@@ -58,24 +61,15 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
 
   const handleUpload = async () => {
     if (!file) return;
-
     setIsLoading(true);
     setError('');
-
     const reader = new FileReader();
-    
     reader.onload = async (e) => {
       try {
         const text = e.target.result;
         const jsonData = parseCSV(text);
-
-        if (jsonData.length === 0) {
-            throw new Error("File CSV kosong atau format salah.");
-        }
-
-        // Kirim ke Backend
+        if (jsonData.length === 0) throw new Error("File CSV kosong atau format salah.");
         await leadService.importLeads(jsonData);
-        
         onSaveSuccess(); 
         handleClose();
       } catch (err) {
@@ -85,7 +79,6 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
         setIsLoading(false);
       }
     };
-
     reader.readAsText(file);
   };
 
@@ -97,9 +90,7 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   };
 
   const downloadTemplate = () => {
-    // Template CSV baru dengan kolom lengkap
     const csvContent = "Nama Lengkap,Nomor Telepon,Umur,Jenis Kelamin,Pekerjaan,Sektor Industri,Status Pernikahan,Domisili,Prioritas,Probabilitas,Saldo\nBudi Santoso,08123456789,45,Laki-laki,Pengusaha,Teknologi,Menikah,Jakarta,high,85,50000000\nSiti Aminah,08198765432,30,Perempuan,Guru,Pendidikan,Belum Menikah,Bandung,medium,60,15000000";
-    
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -109,8 +100,14 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden">
+    <div 
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+      onClick={handleClose} // [BARU] Backdrop Click
+    >
+      <div 
+        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden"
+        onClick={(e) => e.stopPropagation()} // [BARU] Stop Propagation
+      >
         <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
           <h3 className="font-bold text-slate-800 text-lg">Import Leads (CSV)</h3>
           <button onClick={handleClose} className="text-slate-400 hover:text-slate-600 transition-colors">
@@ -127,14 +124,7 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
           )}
 
           <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => fileInputRef.current.click()}>
-            <input 
-                type="file" 
-                accept=".csv" 
-                ref={fileInputRef} 
-                onChange={handleFileChange} 
-                className="hidden" 
-            />
-            
+            <input type="file" accept=".csv" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
             {file ? (
                 <div className="flex flex-col items-center">
                     <FileSpreadsheet className="w-10 h-10 text-emerald-600 mb-2" />
@@ -151,28 +141,14 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
           </div>
 
           <div className="flex justify-between items-center pt-2">
-             <button 
-                type="button" 
-                onClick={downloadTemplate}
-                className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1"
-             >
+             <button type="button" onClick={downloadTemplate} className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
                 <Download className="w-3 h-3" /> Download Template CSV
              </button>
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button
-              onClick={handleClose}
-              className="flex-1 px-4 py-2.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium text-sm transition-colors"
-              disabled={isLoading}
-            >
-              Batal
-            </button>
-            <button
-              onClick={handleUpload}
-              disabled={!file || isLoading}
-              className="flex-1 px-4 py-2.5 text-white bg-[#184b86] hover:bg-[#0f3a6b] rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-            >
+            <button onClick={handleClose} className="flex-1 px-4 py-2.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium text-sm transition-colors" disabled={isLoading}>Batal</button>
+            <button onClick={handleUpload} disabled={!file || isLoading} className="flex-1 px-4 py-2.5 text-white bg-[#184b86] hover:bg-[#0f3a6b] rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Upload & Proses'}
             </button>
           </div>

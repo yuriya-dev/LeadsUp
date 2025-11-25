@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { TrendingUp, Users, Target, Briefcase, Loader2 } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import leadService from '../../services/leadService';
 
 // Import Komponen Pecahan
@@ -166,6 +167,10 @@ const AnalyticsPage = () => {
 
   return (
     <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
+      <Helmet>
+        <title>Analytics | Bank Portal</title>
+      </Helmet>
+
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}
