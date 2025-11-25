@@ -310,7 +310,7 @@ const AdminDashboardPage = () => {
                     {announcements.length > 0 ? announcements.map((item) => (
                         <div key={item.id} className="p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors">
                             <div className="flex items-start gap-3">
-                                <div className={`mt-0.5 p-1.5 rounded-full flex-shrink-0 ${
+                                <div className={`mt-0.5 p-1.5 rounded-full shrink-0 ${
                                     item.type === 'warning' ? 'bg-red-100 text-red-600' :
                                     item.type === 'success' ? 'bg-emerald-100 text-emerald-600' :
                                     'bg-blue-100 text-blue-600'

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, TrendingUp, Users, Clock, Target, Loader2 } from 'lucide-react';
+import { Phone, TrendingUp, Users, Clock, Target, Loader2, Megaphone, Bell, Info } from 'lucide-react';
 import leadService from '../../services/leadService';
 import NasabahList from '../../components/NasabahList';
 import DetailModal from '../../components/modal/DetailModal';
@@ -7,15 +7,21 @@ import ActionModal from '../../components/modal/ActionModal';
 
 const DashboardPage = () => {
   const [leadsData, setLeadsData] = useState([]);
+  const [announcements, setAnnouncements] = useState([]); // [BARU] State Pengumuman
   const [isLoading, setIsLoading] = useState(true);
   const [selectedNasabah, setSelectedNasabah] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
 
-  const fetchLeads = async () => {
+  const fetchAllData = async () => {
     try {
-      const data = await leadService.getAllLeads();
-      setLeadsData(Array.isArray(data) ? data : []);
+      const [leads, announ] = await Promise.all([
+          leadService.getAllLeads(),
+          leadService.getAnnouncements() // [BARU] Fetch Pengumuman
+      ]);
+
+      setLeadsData(Array.isArray(leads) ? leads : []);
+      setAnnouncements(Array.isArray(announ) ? announ : []);
     } catch (error) {
       console.error("Gagal memuat data dashboard:", error);
       setLeadsData([]); 
@@ -25,36 +31,42 @@ const DashboardPage = () => {
   };
 
   useEffect(() => {
-    fetchLeads();
+    fetchAllData();
   }, []);
 
-  // --- Perhitungan KPI dari Data Real ---
+  // --- Helper Format Waktu ---
+  const formatTime = (dateString) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
+    
+    if (diffInHours < 1) return 'Baru saja';
+    if (diffInHours < 24) return `${diffInHours} jam lalu`;
+    return `${Math.floor(diffInHours / 24)} hari lalu`;
+  };
+
+  // --- Perhitungan KPI ---
   const safeLeads = Array.isArray(leadsData) ? leadsData : [];
   const activeLeads = safeLeads.filter(n => n && !n.isArchived);
   
   const totalLeads = activeLeads.length;
   const contacted = activeLeads.filter(n => (n.status_kontak || '').toLowerCase() === 'contacted').length;
   const followUp = activeLeads.filter(n => (n.status_kontak || '').toLowerCase() === 'follow-up').length;
-  
   const conversionRate = totalLeads > 0 ? ((contacted / totalLeads) * 100).toFixed(1) : '0.0';
   const highPriority = activeLeads.filter(n => (n.prioritas || '').toLowerCase() === 'high').length;
 
-  // --- FILTER & SORTING DASHBOARD ---
-  
-  // 1. Filter status: Contacted atau Follow Up
+  // --- FILTER & SORTING ---
   const contactedLeads = activeLeads.filter(n => {
     const status = (n.status_kontak || '').toLowerCase();
     return status === 'contacted' || status === 'follow-up';
   });
 
-  // 2. Sorting: Urutkan berdasarkan updated_at (terbaru) -> fallback ke created_at
   contactedLeads.sort((a, b) => {
     const dateA = new Date(a.updated_at || a.created_at);
     const dateB = new Date(b.updated_at || b.created_at);
-    return dateB - dateA; // Descending (Terbaru di atas)
+    return dateB - dateA; 
   });
 
-  // 3. Ambil 5 teratas
   const recentContactedLeads = contactedLeads.slice(0, 5);
 
   const kpis = [
@@ -74,7 +86,7 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-liner-to-br from-slate-50 to-slate-100">
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200">
@@ -110,24 +122,65 @@ const DashboardPage = () => {
           })}
         </div>
 
-        {/* Tabel Leads yang Sudah Dihubungi */}
-        <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
-          <div className="p-3 sm:p-6 border-b border-slate-200 bg-white">
-            <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 text-center sm:text-left">Leads yang Sudah Dihubungi</h2>
-            <p className="text-xs sm:text-sm text-slate-600 mt-1 text-center sm:text-left">5 leads terakhir yang telah dikontak</p>
-          </div>
-          
-          <NasabahList 
-            data={recentContactedLeads} 
-            onViewDetail={(nasabah) => {
-                setSelectedNasabah(nasabah);
-                setIsDetailModalOpen(true);
-            }}
-            onAction={(nasabah) => {
-                setSelectedNasabah(nasabah);
-                setIsActionModalOpen(true);
-            }}
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Kolom Kiri: Tabel Leads */}
+            <div className="lg:col-span-2 bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
+                <div className="p-4 sm:p-6 border-b border-slate-200 bg-white">
+                    <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 text-center sm:text-left">Leads yang Sudah Dihubungi</h2>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1 text-center sm:text-left">5 leads terakhir yang telah dikontak</p>
+                </div>
+                <div className="flex-1 overflow-hidden">
+                    <NasabahList 
+                        data={recentContactedLeads} 
+                        onViewDetail={(nasabah) => {
+                            setSelectedNasabah(nasabah);
+                            setIsDetailModalOpen(true);
+                        }}
+                        onAction={(nasabah) => {
+                            setSelectedNasabah(nasabah);
+                            setIsActionModalOpen(true);
+                        }}
+                    />
+                </div>
+            </div>
+
+            {/* Kolom Kanan: Papan Pengumuman */}
+            <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-slate-200 p-6 flex flex-col h-full max-h-[500px]">
+                <div className="flex items-center justify-between mb-4 shrink-0">
+                    <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <Megaphone className="w-5 h-5 text-orange-500" />
+                        Papan Pengumuman
+                    </h2>
+                </div>
+
+                <div className="space-y-3 flex-1 overflow-y-auto custom-scrollbar pr-2">
+                    {announcements.length > 0 ? announcements.map((item) => (
+                        <div key={item.id} className="p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors">
+                            <div className="flex items-start gap-3">
+                                <div className={`mt-0.5 p-1.5 rounded-full shrink-0 ${
+                                    item.type === 'warning' ? 'bg-red-100 text-red-600' :
+                                    item.type === 'success' ? 'bg-emerald-100 text-emerald-600' :
+                                    'bg-blue-100 text-blue-600'
+                                }`}>
+                                    {item.type === 'warning' ? <Bell className="w-4 h-4" /> : 
+                                     item.type === 'success' ? <Target className="w-4 h-4" /> :
+                                     <Info className="w-4 h-4" />}
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-semibold text-slate-800">{item.title}</h3>
+                                    <p className="text-xs text-slate-500 mt-0.5">{item.description}</p>
+                                    <p className="text-[10px] text-slate-400 mt-2">{formatTime(item.created_at)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )) : (
+                        <div className="flex flex-col items-center justify-center h-40 text-slate-400">
+                            <Megaphone className="w-8 h-8 mb-2 opacity-50" />
+                            <p className="text-sm">Belum ada pengumuman.</p>
+                        </div>
+                    )}
+                </div>
+            </div>
         </div>
 
         {/* Modals */}
@@ -143,6 +196,7 @@ const DashboardPage = () => {
              setSelectedNasabah(nasabah);
              setIsActionModalOpen(true);
           }}
+          onDataChange={fetchAllData}
         />
         
         <ActionModal 
@@ -152,7 +206,7 @@ const DashboardPage = () => {
             setSelectedNasabah(null);
           }}
           nasabah={selectedNasabah}
-          onSaveSuccess={fetchLeads}
+          onSaveSuccess={fetchAllData}
         />
       </div>
     </div>

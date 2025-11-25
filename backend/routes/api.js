@@ -34,7 +34,12 @@ router.delete('/users/:id', authenticateToken, userController.deleteUser);
 router.get('/admin/stats', authenticateToken, adminController.getDashboardStats);
 router.get('/admin/performance', authenticateToken, adminController.getTeamPerformance);
 router.get('/admin/audit-logs', authenticateToken, adminController.getAuditLogs);
-router.get('/admin/announcements', authenticateToken, adminController.getAnnouncements);
+
+// --- Announcements Routes ---
+// Route umum untuk semua user (Sales & Admin)
+router.get('/announcements', authenticateToken, adminController.getAnnouncements); 
+router.get('/admin/announcements', authenticateToken, adminController.getAnnouncements); 
+// Route khusus Admin (Create)
 router.post('/admin/announcements', authenticateToken, adminController.createAnnouncement);
 
 // --- Credit Routes ---

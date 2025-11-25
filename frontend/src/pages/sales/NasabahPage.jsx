@@ -317,7 +317,7 @@ const NasabahPage = () => {
               Menampilkan <span className="font-medium">{startIndex + 1}-{Math.min(endIndex, filteredNasabah.length)}</span> dari {filteredNasabah.length}
             </p>
             <div className="flex items-center gap-2">
-              <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} className="p-2 border rounded-lg disabled:opacity-50 hover:bg-slate-50"><ChevronLeft className="w-5 h-5" /></button>
+              <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} className="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"><ChevronLeft className="w-5 h-5" /></button>
               <div className="flex gap-1">
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                    let page = i + 1;
@@ -330,7 +330,7 @@ const NasabahPage = () => {
                    )
                 })}
               </div>
-              <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} className="p-2 border rounded-lg disabled:opacity-50 hover:bg-slate-50"><ChevronRight className="w-5 h-5" /></button>
+              <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} className="p-2 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"><ChevronRight className="w-5 h-5" /></button>
             </div>
           </div>
         )}

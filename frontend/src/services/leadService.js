@@ -59,6 +59,12 @@ const leadService = {
   submitCredit: async (creditData) => {
     const response = await api.post('/credits', creditData);
     return response.data;
+  },
+
+  // Ambil Announcements
+  getAnnouncements: async () => {
+    const response = await api.get('/announcements');
+    return response.data;
   }
 };
 

@@ -102,6 +102,17 @@ const SettingsPage = () => {
     setShowPassword(prev => ({ ...prev, [field]: !prev[field] }));
   };
 
+  // 2. Handle Toggle Notifikasi
+  const handleToggleNotifications = () => {
+    const newState = !notifications;
+    setNotifications(newState);
+    localStorage.setItem('notifications', String(newState));
+    
+    // Beri feedback visual
+    setToastMessage(newState ? 'Notifikasi diaktifkan ✅' : 'Notifikasi dinonaktifkan 🔕');
+    setShowToast(true);
+  };
+
   // Data User untuk ditampilkan
   const userData = {
     // Gunakan optional chaining dan fallback
@@ -204,8 +215,8 @@ const SettingsPage = () => {
                       </div>
                     </div>
                     <button
-                      onClick={() => setNotifications(!notifications)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${notifications ? 'bg-blue-600' : 'bg-slate-300'}`}
+                      onClick={handleToggleNotifications}
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${notifications ? 'bg-blue-600' : 'bg-slate-300'}`}
                     >
                       <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${notifications ? 'translate-x-6' : 'translate-x-1'}`} />
                     </button>
