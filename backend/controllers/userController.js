@@ -55,35 +55,58 @@ const userController = {
     }
   },
 
-  // [BARU] Update User
+  // Update User
   updateUser: async (req, res) => {
     const { id } = req.params;
     const { email, name, role, password, avatar_url } = req.body;
+    const requester = req.user; // User yang sedang login
+
+    // 1. Cek Izin: Hanya Admin ATAU Pemilik Akun yang boleh edit
+    if (requester.role !== 'admin' && requester.id !== id) {
+        return res.status(403).json({ message: "Akses ditolak. Anda hanya bisa mengedit profil sendiri." });
+    }
 
     try {
-      // 1. Update Auth (Password & Metadata)
-      const authUpdates = {
-        email,
-        user_metadata: { full_name: name, role, avatar_url },
-        email_confirm: true
+      // 2. Siapkan Data Update (Sanitasi Input)
+      const updates = {
+          user_metadata: { 
+              full_name: name, 
+              avatar_url 
+          }
       };
-      if (password && password.trim() !== "") {
-        authUpdates.password = password;
+      
+      const dbUpdates = {
+          name,
+          avatar_url,
+          updated_at: new Date().toISOString()
+      };
+
+      // 3. Aturan Khusus: Hanya Admin yang boleh ganti Role & Email
+      if (requester.role === 'admin') {
+          updates.email = email;
+          updates.user_metadata.role = role;
+          updates.email_confirm = true;
+          
+          dbUpdates.email = email;
+          dbUpdates.role = role;
+      } else {
+          // Jika Sales, pastikan role tetap data lama (prevent hacking)
+          updates.user_metadata.role = requester.role; 
+          // Email tidak diubah
       }
 
-      const { error: authError } = await supabase.auth.admin.updateUserById(id, authUpdates);
+      if (password && password.trim() !== "") {
+        updates.password = password;
+      }
+
+      // 4. Eksekusi Update ke Auth
+      const { error: authError } = await supabase.auth.admin.updateUserById(id, updates);
       if (authError) throw authError;
 
-      // 2. Update Public Users (Data Tampilan)
+      // 5. Eksekusi Update ke Public Users
       const { error: dbError } = await supabase
         .from('users')
-        .update({
-            email,
-            name,
-            role,
-            avatar_url,
-            updated_at: new Date().toISOString()
-        })
+        .update(dbUpdates)
         .eq('id', id);
 
       if (dbError) throw dbError;

@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }) => {
     await supabase.auth.signOut();
   };
 
-  // [BARU] Fungsi Update Password
+  // Fungsi Update Password
   const updatePassword = async (newPassword) => {
     const { data, error } = await supabase.auth.updateUser({ 
       password: newPassword 
@@ -81,7 +81,7 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
-  // [BARU] Fungsi Re-Authenticate (Untuk verifikasi password lama)
+  // Fungsi Re-Authenticate (Untuk verifikasi password lama)
   const verifyOldPassword = async (email, oldPassword) => {
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -89,6 +89,15 @@ export const AuthProvider = ({ children }) => {
     });
     if (error) return false;
     return true;
+  };
+
+  // Fungsi untuk memaksa refresh data user (metadata) dari server
+  const refreshUser = async () => {
+    const { data: { session }, error } = await supabase.auth.refreshSession();
+    if (!error && session) {
+        setSession(session);
+        setUser(session.user);
+    }
   };
 
   return (
@@ -100,7 +109,8 @@ export const AuthProvider = ({ children }) => {
       register, 
       logout,
       updatePassword,
-      verifyOldPassword 
+      verifyOldPassword,
+      refreshUser
     }}>
       {!loading && children}
     </AuthContext.Provider>

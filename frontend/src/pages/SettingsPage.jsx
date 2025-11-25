@@ -6,7 +6,7 @@ import ConfirmationModal from '../components/modal/ConfirmationModal';
 import EditUserModal from '../components/modal/EditUserModal'; // Import Modal Edit
 
 const SettingsPage = () => {
-  const { user, logout, updatePassword, verifyOldPassword } = useAuth();
+  const { user, logout, updatePassword, verifyOldPassword, refreshUser } = useAuth();
   
   // State Preferensi
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('theme') === 'dark');
@@ -104,14 +104,24 @@ const SettingsPage = () => {
 
   // Data User untuk ditampilkan
   const userData = {
+    // Gunakan optional chaining dan fallback
     name: user?.user_metadata?.full_name || 'User',
     email: user?.email || '-',
     role: user?.user_metadata?.role || 'Sales',
     avatar: user?.user_metadata?.avatar_url || null
   };
+  
+  // Helper Object untuk EditUserModal (Self Edit)
+  const userForModal = user ? {
+      id: user.id,
+      name: userData.name,
+      email: userData.email,
+      role: userData.role,
+      avatar_url: userData.avatar
+  } : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
       <div className="responsive-container p-4 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}
@@ -127,7 +137,7 @@ const SettingsPage = () => {
             
             {/* Kartu Profil */}
             <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-              <div className="h-24 bg-gradient-to-r from-blue-600 to-blue-800 relative">
+              <div className="h-24 bg-linear-to-r from-blue-600 to-blue-800 relative">
                  <button 
                     onClick={() => setIsEditProfileOpen(true)}
                     className="absolute top-4 right-4 p-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full text-white transition-colors"
@@ -329,15 +339,16 @@ const SettingsPage = () => {
             isLoading={isLoggingOut}
         />
 
-        {/* Reusing EditUserModal for Self-Edit */}
+        {/* EditUserModal for Self-Edit */}
         <EditUserModal 
             isOpen={isEditProfileOpen}
             onClose={() => setIsEditProfileOpen(false)}
-            user={user ? { ...user, id: user.id, name: userData.name, role: userData.role, email: userData.email, avatar_url: userData.avatar } : null}
-            onSaveSuccess={() => {
+            user={userForModal}
+            isSelfEdit={true}
+            onSaveSuccess={ async () => {
                 setToastMessage('Profil berhasil diperbarui! Silakan refresh jika belum berubah.');
                 setShowToast(true);
-                // Idealnya ada fungsi refreshUser di Context untuk update state tanpa reload
+                await refreshUser();
             }}
         />
 
