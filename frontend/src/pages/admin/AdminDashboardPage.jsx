@@ -27,16 +27,38 @@ const AdminDashboardPage = () => {
 
   const fetchAllData = async () => {
     try {
-      const [statsData, teamData, announcementsData] = await Promise.all([
+      // Menggunakan Promise.allSettled agar satu error tidak mematikan semua request
+      const [statsResult, teamResult, announResult] = await Promise.allSettled([
         adminService.getDashboardStats(),
         adminService.getTeamPerformance(),
         adminService.getAnnouncements()
       ]);
-      setStats(statsData);
-      setTeamPerformance(teamData);
-      setAnnouncements(Array.isArray(announcementsData) ? announcementsData : []);
+
+      // 1. Stats
+      if (statsResult.status === 'fulfilled') {
+        setStats(statsResult.value);
+      }
+
+      // 2. Team Performance [PERBAIKAN UTAMA: Cek Array]
+      if (teamResult.status === 'fulfilled' && Array.isArray(teamResult.value)) {
+        setTeamPerformance(teamResult.value);
+      } else {
+        console.error("Format data performa tim salah:", teamResult.reason || teamResult.value);
+        setTeamPerformance([]); // Fallback ke array kosong agar .map tidak error
+      }
+
+      // 3. Announcements
+      if (announResult.status === 'fulfilled' && Array.isArray(announResult.value)) {
+        setAnnouncements(announResult.value);
+      } else {
+        setAnnouncements([]);
+      }
+
     } catch (error) {
       console.error("Gagal memuat dashboard admin:", error);
+      // Safety fallback
+      setTeamPerformance([]);
+      setAnnouncements([]);
     } finally {
       setIsLoading(false);
     }
@@ -124,7 +146,7 @@ const AdminDashboardPage = () => {
 
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-[#184b86] dark:text-white transition-colors">Admin Dashboard</h1>
+        <h1 className="text-2xl font-bold text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Admin Dashboard</h1>
         <p className="text-slate-500 dark:text-slate-400 mt-1">Ringkasan performa tim sales dan distribusi leads</p>
       </div>
 
@@ -192,7 +214,7 @@ const AdminDashboardPage = () => {
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           user.conversion_rate >= 50 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400' :
                           user.conversion_rate >= 20 ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400' :
-                          'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+                          'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400'
                       }`}>
                         {user.conversion_rate}%
                       </span>
