@@ -13,19 +13,24 @@ import {
   FileText 
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+
 import ConfirmationModal from './modal/ConfirmationModal'; 
+
+import logoLight from '../assets/logo-light.png';
+import logoDark from '../assets/logo-dark.png';
 
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const { logout, user } = useAuth();
+  const { darkMode } = useTheme();
   
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   
   const mainContentRef = useRef(null);
 
-  // --- LOGIKA DATA USER DINAMIS ---
   const displayName = user?.user_metadata?.full_name || 'Sales User';
   const displayEmail = user?.email || 'sales@bank.com';
   const displayAvatar = user?.user_metadata?.avatar_url || null;
@@ -51,7 +56,6 @@ const Layout = () => {
     }
   };
 
-  // Struktur Menu dengan Kategori
   const navigationGroups = [
     {
       category: "Utama",
@@ -80,12 +84,12 @@ const Layout = () => {
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 dark:border-r dark:border-slate-700 shadow-xl transform transition-transform duration-300 lg:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         
-        {/* Logo BCA */}
+        {/* Logo Dynamic */}
         <div className="py-4">
           <div className="flex items-center justify-center">
             <img 
-              src="https://jasalogocepat.com/wp-content/uploads/2023/09/Logo-Bank-BCA-PNG-Transparan-jasalogocepat-1024x335.png" 
-              alt="BCA Logo" 
+              src={darkMode ? logoDark : logoLight} 
+              alt="Bank Portal Logo" 
               className="h-12 w-auto object-contain"
             />
             <button
@@ -121,7 +125,6 @@ const Layout = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400 w-full truncate px-2" title={displayEmail}>
               {displayEmail}
             </p>
-            {/* Badge Role Sales */}
             <span className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200">
               Sales Agent
             </span>
@@ -182,8 +185,9 @@ const Layout = () => {
             <Menu className="w-6 h-6" />
           </button>
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#184b86' }}>
-              <Building2 className="w-4 h-4 text-white" />
+            <div className="h-8 w-8 flex items-center justify-center shrink-0">
+                 {/* Logo Kecil untuk Mobile Header */}
+                 <img src={darkMode ? logoDark : logoLight} alt="Logo" className="h-full w-full object-contain" />
             </div>
             <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">Bank Portal</h2>
           </div>
@@ -198,7 +202,6 @@ const Layout = () => {
         </main>
       </div>
 
-      {/* Mobile Sidebar Overlay */}
       {sidebarOpen && (
         <div 
           className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"

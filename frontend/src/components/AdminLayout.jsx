@@ -11,15 +11,21 @@ import {
   Menu,
   X,
   Building2,
-  User // Icon User default
+  User
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+
 import ConfirmationModal from './modal/ConfirmationModal';
+
+import logoLight from '../assets/logo-light.png';
+import logoDark from '../assets/logo-dark.png';
 
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const { logout, user } = useAuth();
+  const { darkMode } = useTheme();
   
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -81,12 +87,12 @@ const AdminLayout = () => {
       {/* Sidebar */}
       <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 dark:border-r dark:border-slate-700 shadow-xl transform transition-transform duration-300 lg:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         
-        {/* Logo BCA */}
+        {/* Logo Dynamic */}
         <div className="py-4">
           <div className="flex items-center justify-center">
             <img 
-              src="https://jasalogocepat.com/wp-content/uploads/2023/09/Logo-Bank-BCA-PNG-Transparan-jasalogocepat-1024x335.png" 
-              alt="BCA Logo" 
+              src={darkMode ? logoDark : logoLight} 
+              alt="Bank Portal Logo" 
               className="h-12 w-auto object-contain"
             />
             <button
