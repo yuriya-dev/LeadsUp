@@ -112,7 +112,7 @@ const UserManagementPage = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
       <Helmet>
         <title>User Management | Bank Portal</title>
       </Helmet>

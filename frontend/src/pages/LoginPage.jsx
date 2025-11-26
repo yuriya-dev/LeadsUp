@@ -37,13 +37,12 @@ const LoginPage = () => {
   };
 
   return (
-    // [UPDATE] Background Dark Mode
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4 transition-colors duration-300">
       <Helmet>
         <title>Login | Bank Portal</title>
       </Helmet>
       
-      {/* [UPDATE] Card Background Dark Mode */}
+      {/* Card */}
       <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden transition-colors">
         {/* Header Section */}
         <div className="bg-[#184b86] p-8 text-center">
@@ -60,7 +59,7 @@ const LoginPage = () => {
         <div className="p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
-              // [UPDATE] Error Alert Dark Mode
+              // Error Alert Dark Mode
               <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 p-3 rounded-lg text-sm flex items-center gap-2 border border-red-200 dark:border-red-800">
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 {error}
@@ -79,7 +78,7 @@ const LoginPage = () => {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  // [UPDATE] Input Style Dark Mode
+                  // Input Style Dark Mode
                   className="block w-full pl-10 pr-3 py-3 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 transition-colors"
                   placeholder="nama@perusahaan.com"
                 />
@@ -98,7 +97,7 @@ const LoginPage = () => {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  // [UPDATE] Input Style Dark Mode
+                  // Input Style Dark Mode
                   className="block w-full pl-10 pr-3 py-3 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 transition-colors"
                   placeholder="••••••••"
                 />
