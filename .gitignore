@@ -63,3 +63,4 @@ docker-compose.override.yml
 
 # Database
 *.sqlite3
+.vercel

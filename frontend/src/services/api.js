@@ -1,10 +1,7 @@
 import axios from 'axios';
 import supabase from '../config/supabase';
 
-// Ganti URL ini sesuai dengan URL server backend Anda
-const API_BASE_URL = import.meta.env.PROD 
-  ? '/api' 
-  : 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -35,11 +32,27 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-      console.warn("Token tidak valid atau kadaluarsa.");
+      console.warn("Sesi habis atau token tidak valid. Melakukan pembersihan sesi...");
       
-      // Logout via Supabase akan memicu AuthContext untuk update state user jadi null,
-      // yang kemudian akan memicu App.jsx untuk redirect ke /login.
-      await supabase.auth.signOut();
+      try {
+        await supabase.auth.signOut();
+      } catch (signOutError) {
+        console.debug("Logout server dilewati (token invalid):", signOutError.message);
+      } finally {
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        // supaya setting theme/dark mode tidak hilang.
+        Object.keys(localStorage).forEach((key) => {
+            if (key.startsWith('sb-')) {
+                localStorage.removeItem(key);
+            }
+        });
+
+        // 3. Redirect ke login jika belum di sana
+        if (window.location.pathname !== '/login') {
+            window.location.href = '/login';
+        }
+      }
     }
     return Promise.reject(error);
   }

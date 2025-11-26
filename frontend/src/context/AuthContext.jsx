@@ -55,7 +55,7 @@ export const AuthProvider = ({ children }) => {
       options: { data: { full_name: name, role: 'sales' } }
     });
     if (error) throw error;
-    // Optional: Sync to users table
+    
     if (data.user) {
         supabase.from('users').insert([{ 
             id: data.user.id, 
@@ -67,21 +67,44 @@ export const AuthProvider = ({ children }) => {
     return data;
   };
 
+  // [UPDATE] Logout yang Aman (Robust Logout)
   const logout = async () => {
-    await supabase.auth.signOut();
+    try {
+      // 1. Coba logout server
+      await supabase.auth.signOut();
+    } catch (error) {
+      console.warn("Logout server error (diabaikan):", error.message);
+    } finally {
+      // 2. SELALU bersihkan state lokal, meskipun server error (403/401)
+      
+      // Hapus item local storage manual jika ada sisa
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      
+      // Bersihkan cache supabase di local storage (biasanya 'sb-<id>-auth-token')
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('sb-')) {
+            localStorage.removeItem(key);
+        }
+      });
+
+      // Reset state React
+      setSession(null);
+      setUser(null);
+      
+      // Redirect paksa ke login
+      window.location.href = '/login';
+    }
   };
 
-  // Fungsi Update Password
   const updatePassword = async (newPassword) => {
     const { data, error } = await supabase.auth.updateUser({ 
       password: newPassword 
     });
-    
     if (error) throw error;
     return data;
   };
 
-  // Fungsi Re-Authenticate (Untuk verifikasi password lama)
   const verifyOldPassword = async (email, oldPassword) => {
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -91,7 +114,6 @@ export const AuthProvider = ({ children }) => {
     return true;
   };
 
-  // Fungsi untuk memaksa refresh data user (metadata) dari server
   const refreshUser = async () => {
     const { data: { session }, error } = await supabase.auth.refreshSession();
     if (!error && session) {
@@ -110,7 +132,7 @@ export const AuthProvider = ({ children }) => {
       logout,
       updatePassword,
       verifyOldPassword,
-      refreshUser
+      refreshUser 
     }}>
       {!loading && children}
     </AuthContext.Provider>
