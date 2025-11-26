@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Search, Filter, ArrowUpDown, Phone, FileText, Eye, User, X, Briefcase, MapPin, Heart, Calendar, Download, Archive, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-// Ganti import mockData dengan service
+import { Helmet } from 'react-helmet-async';
+
 import leadService from '../../services/leadService';
 import NasabahList from '../../components/NasabahList';
 import Toast from '../../components/Toast';

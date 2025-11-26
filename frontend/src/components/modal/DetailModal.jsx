@@ -67,11 +67,17 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
     if (field.key === 'status_kontak' || field.key === 'ketertarikan') {
         return val.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
     }
-
     if (field.key === 'telepon') {
         let phone = val.toString().replace(/\D/g, '');
-        if (phone.startsWith('0')) phone = '62' + phone.slice(1);
-        return `+${phone.replace(/(\d{2})(\d{3,4})(\d{4,})/, '$1 $2 $3')}`; 
+        
+        if (phone.startsWith('0')) {
+            phone = '62' + phone.slice(1);
+        } 
+        else if (phone.startsWith('8')) {
+            phone = '62' + phone;
+        }
+
+        return `+${phone.replace(/(\d{2})(\d{3,4})(\d{4})(\d{3,})?/, '$1 $2 $3 $4').trim()}`; 
     }
 
     return `${val}${field.suffix || ''}`;
@@ -102,11 +108,11 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
     <>
     <div 
       className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4"
-      onClick={onClose} // [BARU] Backdrop click
+      onClick={onClose}
     >
       <div 
         className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto flex flex-col"
-        onClick={(e) => e.stopPropagation()} // [BARU] Stop propagation
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="sticky top-0 p-4 sm:p-6 flex items-center justify-between bg-[#184b86] z-10 shrink-0 rounded-t-xl">
@@ -137,7 +143,7 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-xs text-slate-500 mb-0.5">{field.label}</p>
-                        <p className="font-semibold text-sm text-slate-900 break-words leading-snug">
+                        <p className="font-semibold text-sm text-slate-900 wrap-break-words leading-snug">
                           {getValue(nasabah, field)}
                         </p>
                       </div>
@@ -151,7 +157,6 @@ const DetailModal = ({ isOpen, onClose, nasabah, onUpdateStatus, onDataChange })
         
         {/* Footer Actions */}
         <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-200 shrink-0 grid grid-cols-2 sm:flex sm:flex-row gap-2 sm:gap-3">
-          {/* ... (Tombol-tombol sama seperti sebelumnya) ... */}
           <button
              onClick={() => setConfirmModal({ isOpen: true, isLoading: false })}
              className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 font-medium transition-colors text-sm col-span-1"

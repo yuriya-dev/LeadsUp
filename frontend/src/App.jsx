@@ -148,7 +148,7 @@ function App() {
   return (
     <HelmetProvider>
       <AuthProvider>
-        <Router>
+        <Router future={{ v7_relativeSplatPath: true }}></Router><Router>
           <AppRoutes />
         </Router>
       </AuthProvider>

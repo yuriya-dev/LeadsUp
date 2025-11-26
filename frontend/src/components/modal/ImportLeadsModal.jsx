@@ -90,7 +90,7 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   };
 
   const downloadTemplate = () => {
-    const csvContent = "Nama Lengkap,Nomor Telepon,Umur,Jenis Kelamin,Pekerjaan,Sektor Industri,Status Pernikahan,Domisili,Prioritas,Probabilitas,Saldo\nBudi Santoso,08123456789,45,Laki-laki,Pengusaha,Teknologi,Menikah,Jakarta,high,85,50000000\nSiti Aminah,08198765432,30,Perempuan,Guru,Pendidikan,Belum Menikah,Bandung,medium,60,15000000";
+    const csvContent = "Nama Lengkap,Nomor Telepon,Umur,Jenis Kelamin,Pekerjaan,Sektor Industri,Status Pernikahan,Domisili,Prioritas,Probabilitas\nBudi Santoso,08123456789,45,Laki-laki,Pengusaha,Teknologi,Menikah,Jakarta,high,85\nSiti Aminah,08198765432,30,Perempuan,Guru,Pendidikan,Belum Menikah,Bandung,medium,60";
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
