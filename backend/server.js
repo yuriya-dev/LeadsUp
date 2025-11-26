@@ -1,8 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-const apiRoutes = require('./src/routes/api');
-const initCronJobs = require('./src/cron/scheduler');
+const apiRoutes = require('./routes/api');
+const initCronJobs = require('./cron/scheduler');
 
 dotenv.config();
 
