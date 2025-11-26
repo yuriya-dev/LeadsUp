@@ -30,7 +30,7 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
     }
   }, [user, isOpen]);
 
-  // [BARU] Handle Escape Key
+  // Handle Escape Key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -42,7 +42,6 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
 
   if (!isOpen || !user) return null;
 
-  // ... (Logika helper sama) ...
   const userRole = (user.role || '').toLowerCase();
   const isAdmin = userRole === 'admin';
   const isEmailLocked = isSelfEdit && !isAdmin;
@@ -100,93 +99,105 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
   return (
     <div 
       className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-      onClick={onClose} // [BARU] Backdrop
+      onClick={onClose} // Backdrop Click
     >
       <div 
-        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh]"
-        onClick={(e) => e.stopPropagation()} // [BARU] Stop prop
+        className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden flex flex-col max-h-[90vh] transition-colors"
+        onClick={(e) => e.stopPropagation()} // Stop Prop
       >
-        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 flex-shrink-0">
-          <h3 className="font-bold text-slate-800 text-lg">
+        {/* Header */}
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50 flex-shrink-0">
+          <h3 className="font-bold text-slate-800 dark:text-white text-lg">
             {isSelfEdit ? 'Edit Profil Saya' : 'Edit Sales Agent'}
           </h3>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 transition-colors">
+          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto">
           {error && (
-            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200">
+            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm p-3 rounded-lg border border-red-200 dark:border-red-800">
               {error}
             </div>
           )}
 
+          {/* Upload Foto */}
           <div className="flex flex-col items-center mb-4">
-             <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 bg-slate-50 mb-3 relative group">
+             <div className="w-24 h-24 rounded-full overflow-hidden border-4 border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 mb-3 relative group">
                 {previewUrl ? (
                     <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
                 ) : (
-                    <div className="w-full h-full flex items-center justify-center text-slate-300">
+                    <div className="w-full h-full flex items-center justify-center text-slate-300 dark:text-slate-600">
                         <User className="w-12 h-12" />
                     </div>
                 )}
+                
+                {/* Overlay saat hover */}
                 <label htmlFor="avatar-upload" className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
                     <UploadCloud className="w-8 h-8 text-white" />
                 </label>
              </div>
-             <input id="avatar-upload" type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
-             <label htmlFor="avatar-upload" className="text-sm text-blue-600 font-medium cursor-pointer hover:text-blue-700">
+             
+             <input 
+                id="avatar-upload" 
+                type="file" 
+                accept="image/*" 
+                onChange={handleFileChange} 
+                className="hidden" 
+             />
+             
+             <label htmlFor="avatar-upload" className="text-sm text-blue-600 dark:text-blue-400 font-medium cursor-pointer hover:text-blue-700 dark:hover:text-blue-300">
                 {avatarFile ? 'Ganti Foto' : 'Upload Foto Baru'}
              </label>
-             <p className="text-xs text-slate-400 mt-1">Max 2MB (JPG, PNG)</p>
+             <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Max 2MB (JPG, PNG)</p>
           </div>
 
           {/* Nama */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Nama Lengkap</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Nama Lengkap</label>
             <div className="relative">
-              <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-              <input
-                type="text"
-                name="name"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
-                required
+              <User className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
+              <input 
+                type="text" 
+                name="name" 
+                value={formData.name} 
+                onChange={handleChange} 
+                className="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400"
+                required 
               />
             </div>
           </div>
 
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Email</label>
             <div className="relative">
-              <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
+              <Mail className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
+              <input 
+                type="email" 
+                name="email" 
+                value={formData.email} 
+                onChange={handleChange} 
                 disabled={isEmailLocked} 
-                className={`w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm ${isEmailLocked ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : ''}`}
-                required
+                className={`w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm ${isEmailLocked ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white'}`} 
+                required 
               />
             </div>
-            {isEmailLocked && <p className="text-xs text-slate-500 mt-1">*Hubungi admin untuk ganti email.</p>}
+            {isEmailLocked && <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">*Hubungi admin untuk ganti email.</p>}
           </div>
 
           {/* Role */}
           {showRoleField && (
             <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Role</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">Role</label>
                 <div className="relative">
-                <Shield className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-                <select
-                    name="role"
-                    value={formData.role}
-                    onChange={handleChange}
-                    className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm bg-white"
+                <Shield className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
+                <select 
+                    name="role" 
+                    value={formData.role} 
+                    onChange={handleChange} 
+                    className="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
                     <option value="sales">Sales Agent</option>
                     <option value="admin">Administrator</option>
@@ -198,43 +209,42 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
           {/* Password Field */}
           {showPasswordField && (
              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    {isSelfEdit ? 'Ubah Password (Admin Override)' : 'Reset Password'} <span className="text-slate-400 font-normal">(Opsional)</span>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    {isSelfEdit ? 'Ubah Password (Admin Override)' : 'Reset Password'} <span className="text-slate-400 dark:text-slate-500 font-normal">(Opsional)</span>
                 </label>
                 <div className="relative">
-                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
-                <input
-                    type="password"
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 text-sm"
-                    placeholder="Isi untuk mengubah password"
-                    minLength={6}
+                <Lock className="absolute left-3 top-2.5 w-4 h-4 text-slate-400 dark:text-slate-500" />
+                <input 
+                    type="password" 
+                    name="password" 
+                    value={formData.password} 
+                    onChange={handleChange} 
+                    className="w-full pl-9 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400"
+                    placeholder="Isi untuk mengubah password" 
+                    minLength={6} 
                 />
                 </div>
-                {isSelfEdit && <p className="text-xs text-slate-500 mt-1">*Sebagai admin, Anda dapat mengubah password langsung di sini.</p>}
             </div>
           )}
         </form>
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-slate-100 bg-slate-50 shrink-0">
+        <div className="p-6 border-t border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex-shrink-0">
             <div className="flex gap-3">
-                <button
-                type="button"
-                onClick={onClose}
-                className="flex-1 px-4 py-2.5 text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg font-medium text-sm transition-colors"
-                disabled={isLoading}
+                <button 
+                    type="button" 
+                    onClick={onClose} 
+                    className="flex-1 px-4 py-2.5 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600 rounded-lg font-medium text-sm transition-colors" 
+                    disabled={isLoading}
                 >
-                Batal
+                    Batal
                 </button>
-                <button
-                onClick={handleSubmit}
-                className="flex-1 px-4 py-2.5 text-white bg-[#184b86] hover:bg-[#0f3a6b] rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2"
-                disabled={isLoading}
+                <button 
+                    onClick={handleSubmit} 
+                    className="flex-1 px-4 py-2.5 text-white bg-[#184b86] hover:bg-[#0f3a6b] dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2" 
+                    disabled={isLoading}
                 >
-                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Simpan Perubahan'}
+                    {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Simpan Perubahan'}
                 </button>
             </div>
         </div>

@@ -6,6 +6,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import Layout from './components/Layout';
 import AdminLayout from './components/AdminLayout';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Loader2 } from 'lucide-react';
 
 // Pages
@@ -148,9 +149,11 @@ function App() {
   return (
     <HelmetProvider>
       <AuthProvider>
-        <Router future={{ v7_relativeSplatPath: true }}></Router><Router>
-          <AppRoutes />
-        </Router>
+        <ThemeProvider>
+          <Router future={{ v7_relativeSplatPath: true }}>
+            <AppRoutes />
+          </Router>
+        </ThemeProvider>
       </AuthProvider>
     </HelmetProvider>
   );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Users, 
@@ -10,7 +10,7 @@ import {
   X,
   Building2,
   User,
-  FileText // [BARU] Import icon FileText
+  FileText 
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import ConfirmationModal from './modal/ConfirmationModal'; 
@@ -51,7 +51,7 @@ const Layout = () => {
     }
   };
 
-  // [PERUBAHAN] Struktur Menu dengan Kategori
+  // Struktur Menu dengan Kategori
   const navigationGroups = [
     {
       category: "Utama",
@@ -63,7 +63,7 @@ const Layout = () => {
       category: "Prospek",
       items: [
         { id: 'nasabah', label: 'Daftar Leads', icon: Users, path: '/nasabah' },
-        { id: 'kredit', label: 'Riwayat Pengajuan', icon: FileText, path: '/kredit' }, // [BARU] Menu Riwayat
+        { id: 'kredit', label: 'Riwayat Pengajuan', icon: FileText, path: '/kredit' },
         { id: 'analytics', label: 'Analytics', icon: BarChart3, path: '/analytics' },
       ]
     },
@@ -76,9 +76,10 @@ const Layout = () => {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 max-w-full">
+    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-xl transform transition-transform duration-300 lg:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 dark:border-r dark:border-slate-700 shadow-xl transform transition-transform duration-300 lg:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        
         {/* Logo BCA */}
         <div className="py-4">
           <div className="flex items-center justify-center">
@@ -89,7 +90,7 @@ const Layout = () => {
             />
             <button
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden absolute right-4 top-4 text-slate-500 hover:text-slate-800 transition-colors"
+              className="lg:hidden absolute right-4 top-4 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -97,13 +98,13 @@ const Layout = () => {
         </div>
 
         <div className="px-6">
-          <div className="border-t border-slate-200"></div>
+          <div className="border-t border-slate-200 dark:border-slate-700"></div>
         </div>
 
         {/* Profile Sales Section */}
         <div className="px-6 py-6">
           <div className="flex flex-col items-center text-center">
-            <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-slate-100 shadow-sm bg-slate-100 flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-slate-100 dark:border-slate-600 shadow-sm bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
               {displayAvatar ? (
                 <img 
                   src={displayAvatar} 
@@ -111,17 +112,17 @@ const Layout = () => {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <User className="w-12 h-12 text-slate-400" />
+                <User className="w-12 h-12 text-slate-400 dark:text-slate-500" />
               )}
             </div>
-            <h3 className="text-base font-bold text-blue-900 mb-1 uppercase px-2 w-full truncate">
+            <h3 className="text-base font-bold text-blue-900 dark:text-blue-100 mb-1 uppercase px-2 w-full truncate">
               {displayName}
             </h3>
-            <p className="text-xs text-slate-500 w-full truncate px-2" title={displayEmail}>
+            <p className="text-xs text-slate-500 dark:text-slate-400 w-full truncate px-2" title={displayEmail}>
               {displayEmail}
             </p>
             {/* Badge Role Sales */}
-            <span className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 text-blue-800">
+            <span className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200">
               Sales Agent
             </span>
           </div>
@@ -131,8 +132,7 @@ const Layout = () => {
         <nav className="px-3 space-y-6 mb-20">
           {navigationGroups.map((group, idx) => (
             <div key={idx}>
-              {/* Judul Kategori */}
-              <h3 className="px-4 text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+              <h3 className="px-4 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
                 {group.category}
               </h3>
               <div className="space-y-1">
@@ -147,11 +147,11 @@ const Layout = () => {
                       className={`flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all duration-200 group ${
                         isActive 
                           ? 'text-white shadow-md' 
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 hover:text-slate-900 dark:hover:text-white'
                       }`}
                       style={isActive ? { backgroundColor: '#184b86' } : {}}
                     >
-                      <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 group-hover:text-slate-700'}`} />
+                      <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white'}`} />
                       <span className="font-medium text-sm">{item.label}</span>
                     </Link>
                   );
@@ -161,10 +161,10 @@ const Layout = () => {
           ))}
         </nav>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-100">
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700">
           <button 
             onClick={handleLogoutClick}
-            className="flex items-center justify-center gap-3 w-full px-4 py-3 bg-white text-blue-900 border-2 border-blue-900 rounded-lg hover:bg-blue-50 transition-all duration-200 font-medium"
+            className="flex items-center justify-center gap-3 w-full px-4 py-3 bg-white dark:bg-slate-700 text-blue-900 dark:text-blue-100 border-2 border-blue-900 dark:border-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-600 transition-all duration-200 font-medium"
           >
             <LogOut className="w-5 h-5" />
             <span className="text-sm">Keluar</span>
@@ -174,27 +174,25 @@ const Layout = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col lg:ml-64 min-w-0 max-w-full">
-        <header className="lg:hidden bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
-          <div className="flex items-center justify-between h-16 px-3 sm:px-4">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="text-slate-600 hover:text-slate-900 shrink-0"
-            >
-              <Menu className="w-5 h-5 sm:w-6 sm:h-6" />
-            </button>
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#184b86' }}>
-                <Building2 className="w-4 h-4 text-white" />
-              </div>
-              <h2 className="text-sm sm:text-base font-bold text-slate-800 truncate">Bank Portal</h2>
+        <header className="lg:hidden bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm transition-colors duration-300 h-16 flex items-center justify-between px-4">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white shrink-0"
+          >
+            <Menu className="w-6 h-6" />
+          </button>
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#184b86' }}>
+              <Building2 className="w-4 h-4 text-white" />
             </div>
-            <div className="w-5 sm:w-6 shrink-0" />
+            <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">Bank Portal</h2>
           </div>
+          <div className="w-6 shrink-0" />
         </header>
 
         <main 
           ref={mainContentRef}
-          className="flex-1 overflow-auto bg-slate-50 max-w-full"
+          className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full"
         >
           <Outlet />
         </main>

@@ -8,7 +8,6 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   const [error, setError] = useState('');
   const fileInputRef = useRef(null);
 
-  // [BARU] Handle Escape Key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -19,7 +18,6 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
 
   if (!isOpen) return null;
 
-  // ... (Logika file handling sama) ...
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile && selectedFile.type === "text/csv") {
@@ -102,53 +100,52 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   return (
     <div 
       className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
-      onClick={handleClose} // [BARU] Backdrop Click
+      onClick={handleClose} 
     >
       <div 
-        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden"
-        onClick={(e) => e.stopPropagation()} // [BARU] Stop Propagation
+        className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden transition-colors"
+        onClick={(e) => e.stopPropagation()} 
       >
-        <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-          <h3 className="font-bold text-slate-800 text-lg">Import Leads (CSV)</h3>
-          <button onClick={handleClose} className="text-slate-400 hover:text-slate-600 transition-colors">
+        <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50 dark:bg-slate-800/50">
+          <h3 className="font-bold text-slate-800 dark:text-white text-lg">Import Leads (CSV)</h3>
+          <button onClick={handleClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-6 space-y-4">
           {error && (
-            <div className="bg-red-50 text-red-600 text-sm p-3 rounded-lg border border-red-200 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-              <p>{error}</p>
+            <div className="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-sm p-3 rounded-lg border border-red-200 dark:border-red-800">
+              <p className="flex items-center gap-2"><AlertCircle className="w-4 h-4" /> {error}</p>
             </div>
           )}
 
-          <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => fileInputRef.current.click()}>
+          <div className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-8 text-center hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer" onClick={() => fileInputRef.current.click()}>
             <input type="file" accept=".csv" ref={fileInputRef} onChange={handleFileChange} className="hidden" />
             {file ? (
                 <div className="flex flex-col items-center">
-                    <FileSpreadsheet className="w-10 h-10 text-emerald-600 mb-2" />
-                    <p className="font-medium text-slate-800">{file.name}</p>
-                    <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(2)} KB</p>
+                    <FileSpreadsheet className="w-10 h-10 text-emerald-600 dark:text-emerald-400 mb-2" />
+                    <p className="font-medium text-slate-800 dark:text-slate-200">{file.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{(file.size / 1024).toFixed(2)} KB</p>
                 </div>
             ) : (
                 <div className="flex flex-col items-center">
-                    <Upload className="w-10 h-10 text-slate-400 mb-2" />
-                    <p className="text-sm font-medium text-slate-600">Klik untuk upload file .CSV</p>
-                    <p className="text-xs text-slate-400 mt-1">Maksimal 5MB</p>
+                    <Upload className="w-10 h-10 text-slate-400 dark:text-slate-500 mb-2" />
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Klik untuk upload file .CSV</p>
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Maksimal 5MB</p>
                 </div>
             )}
           </div>
 
           <div className="flex justify-between items-center pt-2">
-             <button type="button" onClick={downloadTemplate} className="text-xs text-blue-600 hover:text-blue-800 hover:underline flex items-center gap-1">
+             <button type="button" onClick={downloadTemplate} className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline flex items-center gap-1">
                 <Download className="w-3 h-3" /> Download Template CSV
              </button>
           </div>
 
           <div className="flex gap-3 pt-2">
-            <button onClick={handleClose} className="flex-1 px-4 py-2.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium text-sm transition-colors" disabled={isLoading}>Batal</button>
-            <button onClick={handleUpload} disabled={!file || isLoading} className="flex-1 px-4 py-2.5 text-white bg-[#184b86] hover:bg-[#0f3a6b] rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+            <button onClick={handleClose} className="flex-1 px-4 py-2.5 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg font-medium text-sm transition-colors" disabled={isLoading}>Batal</button>
+            <button onClick={handleUpload} disabled={!file || isLoading} className="flex-1 px-4 py-2.5 text-white bg-[#184b86] hover:bg-[#0f3a6b] dark:bg-blue-600 dark:hover:bg-blue-700 rounded-lg font-medium text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
               {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Upload & Proses'}
             </button>
           </div>

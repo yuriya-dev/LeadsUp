@@ -11,6 +11,8 @@ import ConfirmationModal from '../../components/modal/ConfirmationModal';
 
 const LeadDistributionPage = () => {
   const navigate = useNavigate();
+  
+  // --- STATE ---
   const [leads, setLeads] = useState([]);
   const [salesAgents, setSalesAgents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,10 +27,8 @@ const LeadDistributionPage = () => {
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // State Modal Import
+  // Modal States
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
-  
-  // State Modal Konfirmasi
   const [confirmModal, setConfirmModal] = useState({
     isOpen: false,
     isLoading: false,
@@ -39,6 +39,7 @@ const LeadDistributionPage = () => {
     confirmLabel: 'Ya, Lanjutkan'
   });
 
+  // --- FETCH DATA ---
   const fetchData = async () => {
     setIsLoading(true);
     try {
@@ -68,12 +69,19 @@ const LeadDistributionPage = () => {
     fetchData();
   }, []);
 
+  // --- HELPERS ---
+  const capitalizeFirst = (str) => {
+    if (!str) return '-';
+    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  };
+
   const handleImportSuccess = () => {
       setToastMsg("Leads berhasil diimport!");
       setShowToast(true);
       fetchData();
   };
 
+  // --- FILTER & SELECTION ---
   const filteredLeads = leads.filter(lead => {
     const matchesSearch = (lead.nama || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                           (lead.pekerjaan || '').toLowerCase().includes(searchQuery.toLowerCase());
@@ -104,12 +112,11 @@ const LeadDistributionPage = () => {
     }
   };
 
-  // --- Helper Modal Closer ---
+  // --- ACTIONS ---
   const closeConfirmModal = () => {
     setConfirmModal(prev => ({ ...prev, isOpen: false }));
   };
 
-  // --- Manual Assign ---
   const handleAssign = async () => {
     if (selectedLeads.length === 0) {
       setConfirmModal({
@@ -150,13 +157,10 @@ const LeadDistributionPage = () => {
     }
   };
 
-  // --- Logic Distribusi Otomatis dengan Modal ---
-  
   const openAutoDistributeModal = () => {
     const unassignedCount = leads.filter(l => !l.assigned_to).length;
 
     if (unassignedCount === 0) {
-      // [PERBAIKAN] Menggunakan Modal untuk Info Kosong
       setConfirmModal({
         isOpen: true,
         title: "Info Distribusi",
@@ -194,26 +198,23 @@ const LeadDistributionPage = () => {
     }
   };
 
-  const capitalizeFirst = (str) => {
-    if (!str) return '-';
-    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
-  };
-
+  // --- RENDER ---
   return (
     <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
       <Helmet>
-        <title>Lead Distribution | Bank Portal</title>
+        <title>Distribusi Leads | Admin Bank Portal</title>
       </Helmet>
+
+      {/* Header Section */}
       <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-8 gap-4">
         <div>
-            <h1 className="text-2xl font-bold text-slate-800" style={{ color: '#184b86' }}>Distribusi Leads</h1>
-            <p className="text-slate-500 mt-1">Bagikan leads kepada tim sales untuk ditindaklanjuti</p>
+            <h1 className="text-2xl font-bold text-[#184b86] dark:text-white transition-colors">Distribusi Leads</h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-1">Bagikan leads kepada tim sales untuk ditindaklanjuti</p>
         </div>
         <div className="flex flex-wrap gap-3">
-            {/* [PERBAIKAN] Navigasi ke rute Admin Arsip */}
             <button 
                 onClick={() => navigate('/admin/arsip')}
-                className="flex items-center gap-2 px-4 py-2.5 text-slate-600 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors font-medium text-sm"
+                className="flex items-center gap-2 px-4 py-2.5 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors font-medium text-sm"
             >
                 <Archive className="w-4 h-4" />
                 Lihat Arsip
@@ -222,7 +223,7 @@ const LeadDistributionPage = () => {
             <button 
                 onClick={openAutoDistributeModal}
                 disabled={isAssigning}
-                className="flex items-center gap-2 px-4 py-2.5 text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors font-medium text-sm disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2.5 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors font-medium text-sm disabled:opacity-50"
             >
                 {isAssigning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4 text-amber-500" />}
                 Distribusi Otomatis
@@ -239,9 +240,11 @@ const LeadDistributionPage = () => {
         </div>
       </div>
 
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+      {/* Filter & Actions Section */}
+      <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 transition-colors">
         <div className="flex flex-col lg:flex-row gap-4 justify-between items-start lg:items-center">
             
+            {/* Search & Filter */}
             <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
@@ -250,13 +253,13 @@ const LeadDistributionPage = () => {
                         placeholder="Cari leads..." 
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-10 pr-4 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64"
+                        className="pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent w-full sm:w-64 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                     />
                 </div>
                 <select 
                     value={filterStatus}
                     onChange={(e) => setFilterStatus(e.target.value)}
-                    className="px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+                    className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
                     <option value="all">Semua Leads</option>
                     <option value="unassigned">Belum Ditugaskan</option>
@@ -264,15 +267,16 @@ const LeadDistributionPage = () => {
                 </select>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto items-center bg-slate-50 p-2 rounded-lg border border-slate-100">
-                <span className="text-sm text-slate-500 font-medium whitespace-nowrap">
+            {/* Manual Assign Action */}
+            <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto items-center bg-slate-50 dark:bg-slate-700/50 p-2 rounded-lg border border-slate-100 dark:border-slate-700">
+                <span className="text-sm text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap px-2">
                     {selectedLeads.length} terpilih
                 </span>
-                <div className="h-4 w-px bg-slate-300 hidden sm:block"></div>
+                <div className="h-4 w-px bg-slate-300 dark:bg-slate-600 hidden sm:block"></div>
                 <select 
                     value={selectedSales}
                     onChange={(e) => setSelectedSales(e.target.value)}
-                    className="w-full sm:w-48 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 bg-white"
+                    className="w-full sm:w-48 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-900 text-slate-900 dark:text-white"
                 >
                     <option value="">Pilih Sales Agent...</option>
                     {salesAgents.map(agent => (
@@ -292,65 +296,65 @@ const LeadDistributionPage = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden transition-colors">
         {isLoading ? (
             <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
         ) : (
             <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                    <thead className="bg-slate-50 border-b border-slate-200">
+                    <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
                         <tr>
                             <th className="px-6 py-4 w-12">
-                                <button onClick={handleSelectAll} className="flex items-center text-slate-500 hover:text-blue-600">
+                                <button onClick={handleSelectAll} className="flex items-center text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400">
                                     {selectedLeads.length === filteredLeads.length && filteredLeads.length > 0 ? <CheckSquare className="w-5 h-5 text-blue-600" /> : <Square className="w-5 h-5" />}
                                 </button>
                             </th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Nama Nasabah</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Pekerjaan</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Domisili</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Prioritas</th>
-                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Assigned To</th>
+                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Nama Nasabah</th>
+                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Pekerjaan</th>
+                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Domisili</th>
+                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Prioritas</th>
+                            <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Assigned To</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200">
+                    <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                         {filteredLeads.length > 0 ? filteredLeads.map((lead) => {
                             const priorityLower = (lead.prioritas || '').toLowerCase();
                             return (
-                            <tr key={lead.id} className={`hover:bg-slate-50 transition-colors ${selectedLeads.includes(lead.id) ? 'bg-blue-50' : ''}`}>
+                            <tr key={lead.id} className={`hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${selectedLeads.includes(lead.id) ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}>
                                 <td className="px-6 py-4">
-                                    <button onClick={() => handleSelectOne(lead.id)} className="flex items-center text-slate-400 hover:text-blue-600">
+                                    <button onClick={() => handleSelectOne(lead.id)} className="flex items-center text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400">
                                         {selectedLeads.includes(lead.id) ? <CheckSquare className="w-5 h-5 text-blue-600" /> : <Square className="w-5 h-5" />}
                                     </button>
                                 </td>
                                 <td className="px-6 py-4">
-                                    <p className="font-semibold text-slate-900">{lead.nama}</p>
-                                    <p className="text-xs text-slate-500">{lead.telepon}</p>
+                                    <p className="font-semibold text-slate-900 dark:text-slate-100">{lead.nama}</p>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400">{lead.telepon}</p>
                                 </td>
-                                <td className="px-6 py-4 text-sm text-slate-600">{lead.pekerjaan}</td>
-                                <td className="px-6 py-4 text-sm text-slate-600">{lead.domisili}</td>
+                                <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{lead.pekerjaan}</td>
+                                <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{lead.domisili}</td>
                                 <td className="px-6 py-4">
                                     <span className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold border ${
-                                        priorityLower === 'high' ? 'bg-rose-100 text-rose-700 border-rose-200' :
-                                        priorityLower === 'medium' ? 'bg-amber-100 text-amber-700 border-amber-200' :
-                                        'bg-emerald-100 text-emerald-700 border-emerald-200'
+                                        priorityLower === 'high' ? 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800' :
+                                        priorityLower === 'medium' ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' :
+                                        'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'
                                     }`}>
                                         {capitalizeFirst(lead.prioritas)}
                                     </span>
                                 </td>
                                 <td className="px-6 py-4 text-sm">
                                     {lead.sales_name && lead.sales_name !== 'Belum Ditugaskan' ? (
-                                        <div className="flex items-center gap-2 text-blue-700 bg-blue-50 px-3 py-1 rounded-full w-fit">
+                                        <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full w-fit">
                                             <Users className="w-3 h-3" />
                                             <span className="font-medium text-xs">{lead.sales_name}</span>
                                         </div>
                                     ) : (
-                                        <span className="text-slate-400 text-xs italic">Belum ada</span>
+                                        <span className="text-slate-400 dark:text-slate-500 text-xs italic">Belum ada</span>
                                     )}
                                 </td>
                             </tr>
                         )}) : (
                             <tr>
-                                <td colSpan="6" className="px-6 py-12 text-center text-slate-500">
+                                <td colSpan="6" className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
                                     Tidak ada data leads yang sesuai filter.
                                 </td>
                             </tr>
@@ -367,6 +371,7 @@ const LeadDistributionPage = () => {
         onClose={() => setShowToast(false)} 
       />
 
+      {/* Modal Import */}
       <ImportLeadsModal 
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}

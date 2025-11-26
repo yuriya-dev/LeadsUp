@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, RefreshCcw, Trash2, Search, Archive, Loader2, AlertTriangle } from 'lucide-react';
+import { ArrowLeft, RefreshCcw, Trash2, Search, Archive, Loader2 } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import leadService from '../services/leadService';
 import Toast from '../components/Toast'; 
-
-import ConfirmationModal from '../components/modal/ConfirmationModal'; // [BARU] Import dari komponen reusable
+import ConfirmationModal from '../components/modal/ConfirmationModal'; 
 
 const ArchivedLeadsPage = () => {
   const navigate = useNavigate();
@@ -109,14 +109,18 @@ const ArchivedLeadsPage = () => {
   );
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 to-slate-100">
+    // [UPDATE] Background dark mode
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
+      <Helmet>
+        <title>Arsip Leads | Bank Portal</title>
+      </Helmet>
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}
         <div className="mb-6">
           <button 
             onClick={() => navigate('/nasabah')}
-            className="flex items-center gap-2 text-slate-600 hover:text-slate-900 mb-4 transition-colors"
+            className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="font-medium text-sm">Kembali ke Daftar Aktif</span>
@@ -124,11 +128,11 @@ const ArchivedLeadsPage = () => {
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <Archive className="w-6 h-6 text-slate-600" />
+              <h1 className="text-2xl font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                <Archive className="w-6 h-6 text-slate-600 dark:text-slate-400" />
                 Arsip Leads
               </h1>
-              <p className="text-slate-500 text-sm mt-1">
+              <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
                 Data leads yang tidak aktif atau ditunda. Akan dihapus otomatis setelah 30 hari.
               </p>
             </div>
@@ -140,31 +144,29 @@ const ArchivedLeadsPage = () => {
                 placeholder="Cari di arsip..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 pr-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-slate-500 focus:border-transparent text-sm w-full md:w-64"
+                className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-sm focus:ring-2 focus:ring-slate-500 focus:border-transparent bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 md:w-64 transition-colors"
               />
             </div>
           </div>
         </div>
 
         {/* List Arsip */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden transition-colors">
           {isLoading ? (
-             <div className="p-12 flex justify-center">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-             </div>
+             <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
           ) : filteredLeads.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200">
+                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
                   <tr>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Nama Nasabah</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Pekerjaan</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Tanggal Arsip</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase">Sisa Waktu</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 uppercase text-center">Aksi</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Nama Nasabah</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Pekerjaan</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Tanggal Arsip</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Sisa Waktu</th>
+                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase text-center">Aksi</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   {filteredLeads.map((nasabah) => {
                     // Hitung sisa hari sebelum soft-delete
                     const archiveDateStr = nasabah.archived_at || nasabah.created_at;
@@ -177,20 +179,22 @@ const ArchivedLeadsPage = () => {
                     const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
                     return (
-                      <tr key={nasabah.id} className="hover:bg-slate-50 transition-colors">
+                      <tr key={nasabah.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                         <td className="px-6 py-4">
-                          <p className="font-semibold text-slate-900">{nasabah.nama}</p>
-                          <p className="text-xs text-slate-500">{nasabah.telepon}</p>
+                          <p className="font-semibold text-slate-900 dark:text-white">{nasabah.nama}</p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">{nasabah.telepon}</p>
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
                           {nasabah.pekerjaan}
                         </td>
-                        <td className="px-6 py-4 text-sm text-slate-600">
+                        <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">
                           {archiveDate.toLocaleDateString('id-ID')}
                         </td>
                         <td className="px-6 py-4">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            daysLeft <= 5 ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-800'
+                            daysLeft <= 5 
+                              ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200' 
+                              : 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-300'
                           }`}>
                             {daysLeft > 0 ? `${daysLeft} hari` : 'Kedaluwarsa'}
                           </span>
@@ -199,14 +203,14 @@ const ArchivedLeadsPage = () => {
                           <div className="flex items-center justify-center gap-2">
                             <button 
                               onClick={() => openRestoreModal(nasabah.id)}
-                              className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                              className="p-2 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg transition-colors"
                               title="Pulihkan (Batalkan Arsip)"
                             >
                               <RefreshCcw className="w-4 h-4" />
                             </button>
                             <button 
                               onClick={() => openDeleteModal(nasabah.id)}
-                              className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
                               title="Hapus Permanen"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -221,11 +225,11 @@ const ArchivedLeadsPage = () => {
             </div>
           ) : (
             <div className="p-12 text-center">
-              <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Archive className="w-8 h-8 text-slate-400" />
+              <div className="w-16 h-16 bg-slate-100 dark:bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Archive className="w-8 h-8 text-slate-400 dark:text-slate-500" />
               </div>
-              <h3 className="text-lg font-medium text-slate-900">Arsip Kosong</h3>
-              <p className="text-slate-500 mt-1">Tidak ada leads yang diarsipkan saat ini.</p>
+              <h3 className="text-lg font-medium text-slate-900 dark:text-white">Arsip Kosong</h3>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">Tidak ada leads yang diarsipkan saat ini.</p>
             </div>
           )}
         </div>
@@ -246,7 +250,7 @@ const ArchivedLeadsPage = () => {
           message={toastMessage}
           isVisible={showToast}
           onClose={() => setShowToast(false)}
-          duration={3000}
+          duration={3000} 
         />
 
       </div>

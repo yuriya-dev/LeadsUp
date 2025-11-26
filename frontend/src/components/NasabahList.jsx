@@ -7,13 +7,13 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
     const p = (priority || '').toLowerCase();
     switch (p) {
       case 'high':
-        return { label: 'High', class: 'bg-rose-100 text-rose-700 border-rose-200' };
+        return { label: 'High', class: 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800' };
       case 'medium':
-        return { label: 'Medium', class: 'bg-amber-100 text-amber-700 border-amber-200' };
+        return { label: 'Medium', class: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' };
       case 'low':
-        return { label: 'Low', class: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+        return { label: 'Low', class: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800' };
       default:
-        return { label: priority || '-', class: 'bg-slate-100 text-slate-700 border-slate-200' };
+        return { label: priority || '-', class: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600' };
     }
   };
 
@@ -21,13 +21,13 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
     const s = (status || '').toLowerCase();
     // Normalisasi status untuk badge
     if (s === 'contacted') {
-      return { label: 'Contacted', class: 'bg-emerald-100 text-emerald-700 border-emerald-200' };
+      return { label: 'Contacted', class: 'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800' };
     } else if (s === 'follow-up' || s === 'follow_up') {
-      return { label: 'Follow Up', class: 'bg-amber-100 text-amber-700 border-amber-200' };
+      return { label: 'Follow Up', class: 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' };
     } else if (s === 'not-contacted' || s === 'not_contacted') {
-      return { label: 'Not Contacted', class: 'bg-slate-100 text-slate-700 border-slate-200' };
+      return { label: 'Not Contacted', class: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600' };
     } else {
-      return { label: status || 'New', class: 'bg-slate-100 text-slate-700 border-slate-200' };
+      return { label: status || 'New', class: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600' };
     }
   };
 
@@ -75,23 +75,23 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden">
+    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden transition-colors">
       {/* Desktop Table View */}
       <div className="desktop-table hidden md:block overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-slate-50 border-b border-slate-200">
+          <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
             <tr>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider w-12">No</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Nama</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Telepon</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Pekerjaan</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Status</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Terakhir Kontak</th>
-              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Prioritas</th>
-              <th className="px-6 py-4 text-center text-xs font-semibold text-slate-600 uppercase tracking-wider">Aksi</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider w-12">No</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Nama</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Telepon</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Pekerjaan</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Status</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Terakhir Kontak</th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Prioritas</th>
+              <th className="px-6 py-4 text-center text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">Aksi</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
             {data.map((nasabah, index) => {
               const rawStatus = nasabah.status_kontak || nasabah.statusKontak || '';
               const statusBadge = getStatusBadge(rawStatus);
@@ -103,8 +103,8 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
               const shouldShowDate = statusLower.includes('contacted') && !statusLower.includes('not') || statusLower.includes('follow');
 
               return (
-                <tr key={uniqueKey} className="hover:bg-slate-50 transition-colors">
-                  <td className="px-6 py-4 text-sm text-slate-500">
+                <tr key={uniqueKey} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                  <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">
                     {startIndex + index + 1}
                   </td>
                   <td className="px-6 py-4">
@@ -113,18 +113,18 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                         <span className="text-sm font-semibold text-white">{(nasabah.nama || '?').charAt(0)}</span>
                       </div>
                       <div>
-                        <p className="font-semibold text-slate-900">{nasabah.nama}</p>
-                        <p className="text-xs text-slate-500">{nasabah.domisili}</p>
+                        <p className="font-semibold text-slate-900 dark:text-white">{nasabah.nama}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{nasabah.domisili}</p>
                       </div>
                     </div>
                   </td>
                   
                   {/* Kolom Telepon dengan Format Baru */}
-                  <td className="px-6 py-4 text-sm text-slate-700 font-medium">
+                  <td className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300 font-medium">
                     {formatPhoneNumber(nasabah.telepon)}
                   </td>
                   
-                  <td className="px-6 py-4 text-sm text-slate-700">{nasabah.pekerjaan}</td>
+                  <td className="px-6 py-4 text-sm text-slate-700 dark:text-slate-300">{nasabah.pekerjaan}</td>
                   
                   <td className="px-6 py-4">
                     <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border ${statusBadge.class}`}>
@@ -132,14 +132,14 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                     </span>
                   </td>
 
-                  <td className="px-6 py-4 text-sm text-slate-600">
+                  <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
                     {shouldShowDate ? (
                       <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-slate-400" />
+                        <Clock className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                         {formatDate(lastContactDate)}
                       </div>
                     ) : (
-                      <span className="text-slate-400 pl-2">-</span>
+                      <span className="text-slate-400 dark:text-slate-600 pl-2">-</span>
                     )}
                   </td>
 
@@ -152,21 +152,21 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                     <div className="flex gap-2 justify-center">
                       <button 
                         onClick={() => onViewDetail(nasabah)}
-                        className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+                        className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
                         title="Lihat Detail"
                       >
                         <Eye className="w-4 h-4" />
                       </button>
                       <button 
                         onClick={() => onAction(nasabah)}
-                        className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors"
+                        className="p-2 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded-lg transition-colors"
                         title="Aksi"
                       >
                         <FileText className="w-4 h-4" />
                       </button>
                       <button 
                         onClick={() => handleWhatsApp(nasabah.telepon, nasabah.nama)}
-                        className="p-2 hover:bg-green-50 rounded-lg transition-colors"
+                        className="p-2 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                         style={{ color: '#25D366' }}
                         title="Hubungi via WhatsApp"
                       >
@@ -182,7 +182,7 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
       </div>
 
       {/* Mobile Card View */}
-      <div className="mobile-cards block md:hidden divide-y divide-slate-200">
+      <div className="mobile-cards block md:hidden divide-y divide-slate-200 dark:divide-slate-700">
         {data.map((nasabah, index) => {
           const rawStatus = nasabah.status_kontak || nasabah.statusKontak || '';
           const priorityBadge = getPriorityBadge(nasabah.prioritas);
@@ -194,20 +194,20 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
           const shouldShowDate = statusLower.includes('contacted') && !statusLower.includes('not') || statusLower.includes('follow');
 
           return (
-            <div key={uniqueKey} className="p-4 hover:bg-slate-50 transition-colors">
+            <div key={uniqueKey} className="p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors bg-white dark:bg-slate-800">
               <div className="flex items-start gap-3 mb-3">
-                <div className="w-8 h-8 flex items-center justify-center bg-slate-100 rounded-full text-xs font-bold text-slate-600 shrink-0">
+                <div className="w-8 h-8 flex items-center justify-center bg-slate-100 dark:bg-slate-700 rounded-full text-xs font-bold text-slate-600 dark:text-slate-300 shrink-0">
                     {startIndex + index + 1}
                 </div>
-                <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0" style={{ background: '#184b86' }}>
+                <div className="w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: '#184b86' }}>
                   <span className="text-base font-semibold text-white">{(nasabah.nama || '?').charAt(0)}</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-slate-900 text-base mb-1">{nasabah.nama}</h3>
-                  <p className="text-xs text-slate-500 mb-2">{nasabah.domisili}</p>
+                  <h3 className="font-semibold text-slate-900 dark:text-white text-base mb-1">{nasabah.nama}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">{nasabah.domisili}</p>
                   
                   {/* Tampilkan Nomor Telepon di Mobile */}
-                  <div className="flex items-center gap-2 text-sm text-slate-700 mb-2">
+                  <div className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 mb-2">
                     <Phone className="w-3 h-3 text-slate-400" />
                     {formatPhoneNumber(nasabah.telepon)}
                   </div>
@@ -222,7 +222,7 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
                   </div>
                   
                   {shouldShowDate && (
-                    <div className="text-xs text-slate-500 flex items-center gap-1">
+                    <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       Terakhir kontak: {formatDate(lastContactDate)}
                     </div>
@@ -233,21 +233,21 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
               <div className="flex gap-2 mt-4">
                 <button 
                   onClick={() => onViewDetail(nasabah)}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors text-sm font-medium"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg transition-colors text-sm font-medium"
                 >
                   <Eye className="w-4 h-4" />
                   Detail
                 </button>
                 <button 
                   onClick={() => onAction(nasabah)}
-                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-emerald-600 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors text-sm font-medium"
+                  className="flex-1 flex items-center justify-center gap-2 px-3 py-2 text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 rounded-lg transition-colors text-sm font-medium"
                 >
                   <FileText className="w-4 h-4" />
                   Aksi
                 </button>
                 <button 
                   onClick={() => handleWhatsApp(nasabah.telepon, nasabah.nama)}
-                  className="flex items-center justify-center px-3 py-2 hover:bg-green-50 rounded-lg transition-colors"
+                  className="flex items-center justify-center px-3 py-2 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-colors"
                   style={{ color: '#25D366' }}
                 >
                   <Phone className="w-5 h-5" />
@@ -259,8 +259,8 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
       </div>
 
       {data.length === 0 && (
-        <div className="text-center py-16 text-slate-500">
-          <User className="w-16 h-16 mx-auto mb-4 text-slate-300" />
+        <div className="text-center py-16 text-slate-500 dark:text-slate-400">
+          <User className="w-16 h-16 mx-auto mb-4 text-slate-300 dark:text-slate-600" />
           <p className="text-lg font-medium">Tidak ada leads yang ditemukan</p>
         </div>
       )}

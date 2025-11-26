@@ -6,10 +6,11 @@ import leadService from '../../services/leadService';
 import NasabahList from '../../components/NasabahList';
 import DetailModal from '../../components/modal/DetailModal';
 import ActionModal from '../../components/modal/ActionModal';
+import KPICard from '../../components/analytics/KPICard';
 
 const DashboardPage = () => {
   const [leadsData, setLeadsData] = useState([]);
-  const [announcements, setAnnouncements] = useState([]); // [BARU] State Pengumuman
+  const [announcements, setAnnouncements] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedNasabah, setSelectedNasabah] = useState(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
@@ -19,7 +20,7 @@ const DashboardPage = () => {
     try {
       const [leads, announ] = await Promise.all([
           leadService.getAllLeads(),
-          leadService.getAnnouncements() // [BARU] Fetch Pengumuman
+          leadService.getAnnouncements()
       ]);
 
       setLeadsData(Array.isArray(leads) ? leads : []);
@@ -72,68 +73,53 @@ const DashboardPage = () => {
   const recentContactedLeads = contactedLeads.slice(0, 5);
 
   const kpis = [
-    { label: 'Total Leads', value: totalLeads, icon: Users, color: 'from-blue-500 to-blue-600' },
-    { label: 'Sudah Dihubungi', value: contacted, icon: Phone, color: 'from-emerald-500 to-emerald-600' },
-    { label: 'Follow Up Pending', value: followUp, icon: Clock, color: 'from-amber-500 to-amber-600' },
-    { label: 'Conversion Rate', value: `${conversionRate}%`, icon: TrendingUp, color: 'from-purple-500 to-purple-600' },
-    { label: 'Prioritas Tinggi', value: highPriority, icon: Target, color: 'from-rose-500 to-rose-600' }
+    { label: 'Total Leads', value: totalLeads, icon: Users, colorClass: 'from-blue-500 to-blue-600' },
+    { label: 'Sudah Dihubungi', value: contacted, icon: Phone, colorClass: 'from-emerald-500 to-emerald-600' },
+    { label: 'Follow Up Pending', value: followUp, icon: Clock, colorClass: 'from-amber-500 to-amber-600' },
+    { label: 'Conversion Rate', value: `${conversionRate}%`, icon: TrendingUp, colorClass: 'from-purple-500 to-purple-600' },
+    { label: 'Prioritas Tinggi', value: highPriority, icon: Target, colorClass: 'from-rose-500 to-rose-600' }
   ];
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-liner-to-br from-slate-50 to-slate-100">
+    // [UPDATE] Background dark mode dan transisi warna
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Dashboard | Bank Portal</title>
       </Helmet>
 
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         {/* Header */}
-        <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left" style={{ color: '#184b86' }}>Dashboard</h1>
+        <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Dashboard</h1>
         </div>
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-8">
-          {kpis.map((kpi, index) => {
-            const Icon = kpi.icon;
-            return (
-              <div 
-                key={index} 
-                className={`kpi-card relative overflow-hidden bg-linear-to-br ${kpi.color} rounded-lg sm:rounded-xl md:rounded-2xl shadow-lg p-3 sm:p-4 md:p-6 hover:shadow-xl transition-all hover:scale-105`}
-              >
-                <div className="relative z-10">
-                  <p className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-1">{kpi.value}</p>
-                  <p className="text-[10px] sm:text-xs md:text-sm text-white/90 font-medium leading-tight">{kpi.label}</p>
-                  
-                  <div className="flex items-center gap-1 mt-2 sm:mt-3 md:mt-4">
-                    <div className="bg-white/20 backdrop-blur-sm rounded-full p-1">
-                      <Icon className="w-3 h-3 sm:w-3.5 sm:h-3.5 md:w-4 md:h-4 text-white" />
-                    </div>
-                    <span className="text-[9px] sm:text-[10px] md:text-xs text-white/80">Active</span>
-                  </div>
-                </div>
-                
-                <div className="absolute -right-3 sm:-right-4 md:-right-6 -bottom-3 sm:-bottom-4 md:-bottom-6 opacity-10">
-                  <Icon className="w-16 h-16 sm:w-20 sm:h-20 md:w-28 md:h-28 lg:w-32 lg:h-32 text-white" />
-                </div>
-              </div>
-            );
-          })}
+          {kpis.map((kpi, index) => (
+             <KPICard 
+               key={index}
+               title={kpi.label}
+               value={kpi.value}
+               icon={kpi.icon}
+               colorClass={kpi.colorClass}
+             />
+          ))}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Kolom Kiri: Tabel Leads */}
-            <div className="lg:col-span-2 bg-white rounded-xl shadow-lg border border-slate-200 overflow-hidden flex flex-col">
-                <div className="p-4 sm:p-6 border-b border-slate-200 bg-white">
-                    <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 text-center sm:text-left">Leads yang Sudah Dihubungi</h2>
-                    <p className="text-xs sm:text-sm text-slate-600 mt-1 text-center sm:text-left">5 leads terakhir yang telah dikontak</p>
+            <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col transition-colors">
+                <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 transition-colors">
+                    <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-white text-center sm:text-left">Leads yang Sudah Dihubungi</h2>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 text-center sm:text-left">5 leads terakhir yang telah dikontak</p>
                 </div>
                 <div className="flex-1 overflow-hidden">
                     <NasabahList 
@@ -151,9 +137,9 @@ const DashboardPage = () => {
             </div>
 
             {/* Kolom Kanan: Papan Pengumuman */}
-            <div className="lg:col-span-1 bg-white rounded-xl shadow-lg border border-slate-200 p-6 flex flex-col h-full max-h-[500px]">
+            <div className="lg:col-span-1 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 flex flex-col h-full max-h-[500px] transition-colors">
                 <div className="flex items-center justify-between mb-4 shrink-0">
-                    <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
                         <Megaphone className="w-5 h-5 text-orange-500" />
                         Papan Pengumuman
                     </h2>
@@ -161,26 +147,27 @@ const DashboardPage = () => {
 
                 <div className="space-y-3 flex-1 overflow-y-auto custom-scrollbar pr-2">
                     {announcements.length > 0 ? announcements.map((item) => (
-                        <div key={item.id} className="p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors">
+                        // [UPDATE] Item pengumuman dark mode
+                        <div key={item.id} className="p-3 rounded-lg border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                             <div className="flex items-start gap-3">
                                 <div className={`mt-0.5 p-1.5 rounded-full shrink-0 ${
-                                    item.type === 'warning' ? 'bg-red-100 text-red-600' :
-                                    item.type === 'success' ? 'bg-emerald-100 text-emerald-600' :
-                                    'bg-blue-100 text-blue-600'
+                                    item.type === 'warning' ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' :
+                                    item.type === 'success' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' :
+                                    'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
                                 }`}>
                                     {item.type === 'warning' ? <Bell className="w-4 h-4" /> : 
                                      item.type === 'success' ? <Target className="w-4 h-4" /> :
                                      <Info className="w-4 h-4" />}
                                 </div>
                                 <div>
-                                    <h3 className="text-sm font-semibold text-slate-800">{item.title}</h3>
-                                    <p className="text-xs text-slate-500 mt-0.5">{item.description}</p>
-                                    <p className="text-[10px] text-slate-400 mt-2">{formatTime(item.created_at)}</p>
+                                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{item.title}</h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.description}</p>
+                                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2">{formatTime(item.created_at)}</p>
                                 </div>
                             </div>
                         </div>
                     )) : (
-                        <div className="flex flex-col items-center justify-center h-40 text-slate-400">
+                        <div className="flex flex-col items-center justify-center h-40 text-slate-400 dark:text-slate-500">
                             <Megaphone className="w-8 h-8 mb-2 opacity-50" />
                             <p className="text-sm">Belum ada pengumuman.</p>
                         </div>

@@ -42,7 +42,7 @@ const CreateAnnouncementModal = ({ isOpen, onClose, onSaveSuccess }) => {
       onClick={onClose} // [BARU] Backdrop Click
     >
       <div 
-        className="bg-white rounded-xl shadow-2xl max-w-md w-full overflow-hidden"
+        className="bg-white dark:bg-slate-800 rounded-xl shadow-2xl max-w-md w-full overflow-hidden"
         onClick={(e) => e.stopPropagation()} // [BARU] Stop Propagation
       >
         <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
