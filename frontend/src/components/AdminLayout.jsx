@@ -31,6 +31,12 @@ const AdminLayout = () => {
   const displayEmail = user?.email || 'admin@bank.com';
   const displayAvatar = user?.user_metadata?.avatar_url || null;
 
+  const userRole = user?.user_metadata?.role || 'admin';
+  const roleLabel = userRole === 'super_admin' ? 'Super Administrator' : 'Administrator';
+  const roleBadgeColor = userRole === 'super_admin' 
+    ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200' 
+    : 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200';
+
   useEffect(() => {
     if (mainContentRef.current) {
       mainContentRef.current.scrollTop = 0;
@@ -100,7 +106,6 @@ const AdminLayout = () => {
         {/* Profile Admin */}
         <div className="px-6 py-6">
           <div className="flex flex-col items-center text-center">
-            {/* Warna border dan background avatar */}
             <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-slate-100 dark:border-slate-600 shadow-sm bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
                {displayAvatar ? (
                 <img src={displayAvatar} alt="Profile" className="w-full h-full object-cover" />
@@ -108,17 +113,14 @@ const AdminLayout = () => {
                 <User className="w-12 h-12 text-slate-400 dark:text-slate-500" />
                )}
             </div>
-            {/* Warna teks nama dan email */}
             <h3 className="text-base font-bold text-blue-900 dark:text-blue-100 mb-1 uppercase px-2 w-full truncate">
                 {displayName}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 w-full truncate px-2" title={displayEmail}>
                 {displayEmail}
             </p>
-            {/* Badge Admin */}
-            {/* Warna badge di dark mode */}
-            <span className="mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200">
-              Administrator
+            <span className={`mt-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-medium ${roleBadgeColor}`}>
+              {roleLabel}
             </span>
           </div>
         </div>

@@ -132,6 +132,7 @@ const AddUserModal = ({ isOpen, onClose, onSaveSuccess }) => {
               >
                 <option value="sales">Sales Agent</option>
                 <option value="admin">Administrator</option>
+                <option value="super_admin">Super Administrator</option>
               </select>
             </div>
           </div>

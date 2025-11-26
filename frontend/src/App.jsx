@@ -29,7 +29,6 @@ import AdminPerformancePage from './pages/admin/AdminPerformancePage';
 import AuditLogPage from './pages/admin/AuditLogPage';
 
 // --- COMPONENTS UTILS ---
-
 const FullScreenLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-slate-50">
     <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
@@ -39,46 +38,38 @@ const FullScreenLoader = () => (
 // 1. Sales Route (KHUSUS SALES)
 const SalesRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  
   if (loading) return <FullScreenLoader />;
-  
-  // Cek login
   if (!user) return <Navigate to="/login" replace />;
 
-  // CEK ROLE: Jika Admin mencoba masuk area Sales, lempar ke Dashboard Admin
-  if (user.user_metadata?.role === 'admin') {
+  const role = user.user_metadata?.role;
+  if (role === 'admin' || role === 'super_admin') {
     return <Navigate to="/admin/dashboard" replace />;
   }
   
   return children;
 };
 
-// 2. Admin Route (KHUSUS ADMIN)
+// 2. Admin Route (ADMIN & SUPER ADMIN)
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  
   if (loading) return <FullScreenLoader />;
-  
-  // Cek login
   if (!user) return <Navigate to="/login" replace />;
-
-  // CEK ROLE: Jika Sales mencoba masuk area Admin, lempar ke Dashboard Sales
+  
   const role = user.user_metadata?.role;
-  if (role !== 'admin') {
+  if (role !== 'admin' && role !== 'super_admin') {
     return <Navigate to="/dashboard" replace />;
   }
   
   return children;
 };
 
-// 3. Public Route (Login)
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
-
   if (loading) return <FullScreenLoader />;
+  
   if (user) {
     const role = user.user_metadata?.role;
-    if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    if (role === 'admin' || role === 'super_admin') return <Navigate to="/admin/dashboard" replace />;
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -136,7 +127,7 @@ function AppRoutes() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="arsip" element={<ArchivedLeadsPage />} />
         
-        <Route path="*" element={<div className="p-8 text-slate-500">Halaman Tidak Ditemukan</div>} />
+        <Route path="*" element={<div className="p-8 text-slate-500 dark:text-slate-400">Halaman Tidak Ditemukan</div>} />
       </Route>
 
       {/* Catch All - 404 */}

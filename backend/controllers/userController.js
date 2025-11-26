@@ -19,7 +19,7 @@ const userController = {
 
   // Create User
   createUser: async (req, res) => {
-    const { email, password, name, role, avatar_url } = req.body; // Tambah avatar_url
+    const { email, password, name, role, avatar_url } = req.body;
 
     try {
       // 1. Buat User Auth
@@ -59,78 +59,74 @@ const userController = {
   updateUser: async (req, res) => {
     const { id } = req.params;
     const { email, name, role, password, avatar_url } = req.body;
-    const requester = req.user; // User yang sedang login
+    const requester = req.user;
 
-    // 1. Cek Izin: Hanya Admin ATAU Pemilik Akun yang boleh edit
-    if (requester.role !== 'admin' && requester.id !== id) {
-        return res.status(403).json({ message: "Akses ditolak. Anda hanya bisa mengedit profil sendiri." });
+    if (requester.role !== 'admin' && requester.role !== 'super_admin' && requester.id !== id) {
+        return res.status(403).json({ message: "Akses ditolak." });
     }
 
     try {
-      // 2. Siapkan Data Update (Sanitasi Input)
       const updates = {
-          user_metadata: { 
-              full_name: name, 
-              avatar_url 
-          }
+          user_metadata: { full_name: name, avatar_url }
       };
-      
       const dbUpdates = {
           name,
           avatar_url,
           updated_at: new Date().toISOString()
       };
 
-      // 3. Aturan Khusus: Hanya Admin yang boleh ganti Role & Email
-      if (requester.role === 'admin') {
+      // Super Admin & Admin boleh ganti role/email
+      if (requester.role === 'admin' || requester.role === 'super_admin') {
           updates.email = email;
           updates.user_metadata.role = role;
           updates.email_confirm = true;
-          
           dbUpdates.email = email;
           dbUpdates.role = role;
       } else {
-          // Jika Sales, pastikan role tetap data lama (prevent hacking)
           updates.user_metadata.role = requester.role; 
-          // Email tidak diubah
       }
 
       if (password && password.trim() !== "") {
         updates.password = password;
       }
 
-      // 4. Eksekusi Update ke Auth
       const { error: authError } = await supabase.auth.admin.updateUserById(id, updates);
       if (authError) throw authError;
 
-      // 5. Eksekusi Update ke Public Users
-      const { error: dbError } = await supabase
-        .from('users')
-        .update(dbUpdates)
-        .eq('id', id);
-
+      const { error: dbError } = await supabase.from('users').update(dbUpdates).eq('id', id);
       if (dbError) throw dbError;
 
       res.json({ message: 'User berhasil diperbarui' });
     } catch (error) {
-      console.error("Gagal update user:", error.message);
       res.status(500).json({ message: error.message });
     }
   },
 
-  // Hapus User
+  // Delete User hanya untuk SUPER ADMIN
   deleteUser: async (req, res) => {
     const { id } = req.params;
+    const requester = req.user; // User yang sedang login
+
+    // 1. CEK ROLE: Hanya 'super_admin' yang boleh menghapus
+    if (requester.role !== 'super_admin') {
+        return res.status(403).json({ 
+            message: "Akses Ditolak: Hanya Super Admin yang dapat menghapus user." 
+        });
+    }
+
     try {
-      // Unassign Leads & Logs (Safety)
+      // 2. Unassign Leads
       await supabase.from('leads').update({ assigned_to: null }).eq('assigned_to', id);
+      
+      // 3. Unassign Audit Logs
       await supabase.from('audit_logs').update({ user_id: null }).eq('user_id', id);
       
-      // Delete Auth (Otomatis delete public users jika cascade, tapi kita manual aja biar aman)
+      // 4. Hapus dari Auth
       const { error: authError } = await supabase.auth.admin.deleteUser(id);
-      if (authError) throw authError;
       
-      // Delete Public (Jika belum terhapus otomatis)
+      if (authError) throw authError;
+
+      // 5. Hapus manual dari public jika belum terhapus
       await supabase.from('users').delete().eq('id', id);
 
       res.json({ message: 'User berhasil dihapus.' });

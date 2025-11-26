@@ -6,26 +6,29 @@ import userService from '../../services/userService';
 import Toast from '../../components/Toast';
 import AddUserModal from '../../components/modal/AddUserModal';
 import EditUserModal from '../../components/modal/EditUserModal';
-import ConfirmationModal from '../../components/modal/ConfirmationModal'; // [BARU] Import ConfirmationModal
+import ConfirmationModal from '../../components/modal/ConfirmationModal';
+import { useAuth } from '../../context/AuthContext'; // [BARU] Import AuthContext
 
 const UserManagementPage = () => {
+  const { user: currentUser } = useAuth(); // [BARU] Ambil user yang sedang login
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   
-  // Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
 
-  // [BARU] State untuk Modal Konfirmasi Delete
   const [deleteModal, setDeleteModal] = useState({
     isOpen: false,
     userId: null,
     isDeleting: false
   });
+
+  // Cek apakah user ini Super Admin
+  const isSuperAdmin = currentUser?.user_metadata?.role === 'super_admin';
 
   const fetchUsers = async () => {
     try {
@@ -60,7 +63,6 @@ const UserManagementPage = () => {
     setIsEditModalOpen(true);
   };
 
-  // [UPDATE] Membuka Modal Konfirmasi Hapus
   const handleDeleteClick = (id) => {
     setDeleteModal({
       isOpen: true,
@@ -69,7 +71,6 @@ const UserManagementPage = () => {
     });
   };
 
-  // [BARU] Proses Hapus User Sebenarnya
   const handleConfirmDelete = async () => {
     if (!deleteModal.userId) return;
 
@@ -80,8 +81,9 @@ const UserManagementPage = () => {
       setToastMsg('User berhasil dihapus');
       setShowToast(true);
       fetchUsers();
-      setDeleteModal({ isOpen: false, userId: null, isDeleting: false }); // Tutup & Reset
+      setDeleteModal({ isOpen: false, userId: null, isDeleting: false });
     } catch (error) {
+      // Tampilkan pesan error dari backend (misal: Akses Ditolak)
       alert('Gagal menghapus user: ' + (error.response?.data?.message || error.message));
       setDeleteModal(prev => ({ ...prev, isDeleting: false }));
     }
@@ -92,12 +94,29 @@ const UserManagementPage = () => {
     (u.email || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Helper untuk Warna Role Badge
+  const getRoleBadgeStyle = (role) => {
+    switch (role) {
+      case 'super_admin':
+        return 'bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800';
+      case 'admin':
+        return 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800';
+      default: 
+        return 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800';
+    }
+  };
+
+  const formatRoleName = (role) => {
+      if (role === 'super_admin') return 'SUPER ADMIN';
+      return role ? role.toUpperCase() : 'SALES';
+  };
+
   return (
     <div className="max-w-6xl mx-auto">
       <Helmet>
         <title>User Management | Bank Portal</title>
       </Helmet>
-      {/* Header */}
+      
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
           <h1 className="text-2xl font-bold text-[#184b86] dark:text-white transition-colors">Data Sales Team</h1>
@@ -112,7 +131,6 @@ const UserManagementPage = () => {
         </button>
       </div>
 
-      {/* Filters & Search */}
       <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 flex flex-col sm:flex-row gap-4 transition-colors">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
@@ -129,7 +147,6 @@ const UserManagementPage = () => {
         </div>
       </div>
 
-      {/* Table */}
       <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden transition-colors">
         {isLoading ? (
           <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
@@ -165,13 +182,9 @@ const UserManagementPage = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-                        user.role === 'admin' 
-                          ? 'bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800' 
-                          : 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
-                      }`}>
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${getRoleBadgeStyle(user.role)}`}>
                         <Shield className="w-3 h-3" />
-                        {user.role ? user.role.toUpperCase() : 'SALES'}
+                        {formatRoleName(user.role)}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
@@ -189,13 +202,17 @@ const UserManagementPage = () => {
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
-                        <button 
-                          onClick={() => handleDeleteClick(user.id)} // [UPDATE] Panggil fungsi buka modal
-                          className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 dark:hover:text-red-400 rounded-lg transition-colors"
-                          title="Hapus User"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        
+                        {/* [UPDATE] HANYA SUPER ADMIN YANG BISA LIHAT TOMBOL HAPUS */}
+                        {isSuperAdmin && (
+                          <button 
+                            onClick={() => handleDeleteClick(user.id)}
+                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 dark:hover:text-red-400 rounded-lg transition-colors"
+                            title="Hapus User"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -206,27 +223,9 @@ const UserManagementPage = () => {
         )}
       </div>
 
-      <Toast 
-        isVisible={showToast} 
-        message={toastMsg} 
-        onClose={() => setShowToast(false)} 
-      />
-
-      <AddUserModal 
-        isOpen={isAddModalOpen} 
-        onClose={() => setIsAddModalOpen(false)}
-        onSaveSuccess={handleUserCreated}
-      />
-
-      {/* Modal Edit */}
-      <EditUserModal 
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        user={selectedUser}
-        onSaveSuccess={handleUserUpdated}
-      />
-
-      {/* [BARU] Modal Konfirmasi Hapus */}
+      <Toast isVisible={showToast} message={toastMsg} onClose={() => setShowToast(false)} />
+      <AddUserModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onSaveSuccess={handleUserCreated} />
+      <EditUserModal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} user={selectedUser} onSaveSuccess={handleUserUpdated} />
       <ConfirmationModal
         isOpen={deleteModal.isOpen}
         onClose={() => setDeleteModal({ ...deleteModal, isOpen: false })}
