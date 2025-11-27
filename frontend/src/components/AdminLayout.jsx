@@ -40,7 +40,7 @@ const AdminLayout = () => {
   const userRole = user?.user_metadata?.role || 'admin';
   const roleLabel = 'Administrator';
   const roleBadgeColor = 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200';
-  
+
   useEffect(() => {
     if (mainContentRef.current) {
       mainContentRef.current.scrollTop = 0;
@@ -191,7 +191,7 @@ const AdminLayout = () => {
         </header>
 
         {/* Main content background */}
-        <main ref={mainContentRef} className="flex-1 overflow-auto p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+        <main ref={mainContentRef} className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
           <Outlet />
         </main>
       </div>
