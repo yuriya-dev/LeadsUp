@@ -13,7 +13,6 @@ const creditController = {
     const user = req.user; 
 
     try {
-        // Simpan ke tabel credits
         const { data, error } = await supabase
             .from('credits')
             .insert([{
@@ -27,14 +26,11 @@ const creditController = {
                 tujuan_kredit,
                 penghasilan_bulanan,
                 catatan,
-                status: 'pending' // Default pending
+                status: 'pending'
             }])
             .select();
 
         if (error) throw error;
-
-        // [UBAH] HAPUS update leads di sini. 
-        // Revenue belum dihitung saat pengajuan, hanya dicatat log-nya.
 
         await logActivity(
             user.id,
@@ -56,12 +52,16 @@ const creditController = {
     try {
       const user = req.user;
       
+      // Normalisasi role
+      const userRole = (user.role || '').trim().toLowerCase();
+
       let query = supabase
         .from('credits')
         .select('*, users:user_id(name)')
         .order('created_at', { ascending: false });
 
-      if (user.role !== 'admin') {
+      // [KEMBALI KE AWAL] Hanya Admin yang bisa lihat semua data. Sales filter by ID.
+      if (userRole !== 'admin') {
         query = query.eq('user_id', user.id);
       }
 
@@ -71,50 +71,41 @@ const creditController = {
 
       const formattedData = data.map(item => ({
         ...item,
-        sales_name: item.users?.name || 'Unknown'
+        sales_name: item.users ? item.users.name : 'Unknown'
       }));
 
       res.json(formattedData);
     } catch (error) {
+      console.error("Get Credits Error:", error.message);
       res.status(500).json({ message: error.message });
     }
   },
 
-  // 3. Update Status Kredit (Approval)
+  // 3. Update Status Kredit
   updateCreditStatus: async (req, res) => {
       const { id } = req.params;
-      const { status } = req.body; // 'approved' or 'rejected'
+      const { status } = req.body; 
       const user = req.user;
 
       try {
-          // A. Update status di tabel credits
           const { data, error } = await supabase
             .from('credits')
             .update({ status, updated_at: new Date().toISOString() })
             .eq('id', id)
             .select()
-            .single(); // Ambil data yang baru diupdate
+            .single(); 
             
           if (error) throw error;
           
-          // B. [BARU] Logika Bisnis: Jika Approved, Update Potensi Revenue di Leads
           if (status === 'approved' && data.lead_id) {
-              const { error: leadError } = await supabase
-                .from('leads')
-                .update({
-                    ketertarikan: 'tertarik', // Menandakan Closing / Win
-                    saldo: data.jumlah_pengajuan, // Masukkan nilai kredit sebagai revenue
+              await supabase.from('leads').update({
+                    ketertarikan: 'tertarik', 
+                    saldo: data.jumlah_pengajuan, 
                     updated_at: new Date().toISOString(),
                     catatan: `[SISTEM] Kredit disetujui senilai Rp ${Number(data.jumlah_pengajuan).toLocaleString()}`
-                })
-                .eq('id', data.lead_id);
+                }).eq('id', data.lead_id);
 
-              if (leadError) {
-                  console.error("Gagal update lead revenue:", leadError);
-                  // Kita tidak throw error agar status kredit tetap terupdate
-              }
           } else if (status === 'rejected' && data.lead_id) {
-               // Opsional: Tandai tidak tertarik jika ditolak
                await supabase.from('leads').update({
                    ketertarikan: 'tidak-tertarik',
                    updated_at: new Date().toISOString()
@@ -130,7 +121,7 @@ const creditController = {
 
           res.json(data);
       } catch (error) {
-          console.error("Update Status Error:", error);
+          console.error("Update Status Error:", error.message);
           res.status(500).json({ message: error.message });
       }
   }
