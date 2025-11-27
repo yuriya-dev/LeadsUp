@@ -125,7 +125,6 @@ const SettingsPage = () => {
   } : null;
 
   return (
-    // Background utama berubah warna saat dark mode
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Settings | Bank Portal</title>
@@ -133,8 +132,8 @@ const SettingsPage = () => {
       <div className="responsive-container p-4 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-800 dark:text-white transition-colors">Settings</h1>
+        <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Settings</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">Kelola profil dan preferensi akun Anda</p>
         </div>
 

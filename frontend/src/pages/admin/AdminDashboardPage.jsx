@@ -145,8 +145,8 @@ const AdminDashboardPage = () => {
       </Helmet>
 
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Admin Dashboard</h1>
+      <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
+        <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Admin Dashboard</h1>
         <p className="text-slate-500 dark:text-slate-400 mt-1">Ringkasan performa tim sales dan distribusi leads</p>
       </div>
 
