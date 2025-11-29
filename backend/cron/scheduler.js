@@ -6,24 +6,24 @@ const initCronJobs = () => {
 
   // --- JOB 1: AUTO-ARCHIVE ---
   // Berjalan setiap hari jam 01:00 pagi
-  // Tugas: Pindahkan leads yang tidak ada update selama 3 bulan (90 hari) ke arsip
+  // Tugas: Pindahkan leads yang tidak ada update selama 2 tahun ke arsip
   cron.schedule('0 1 * * *', async () => {
     console.log('Running Auto-Archive Job...');
     
     const ninetyDaysAgo = new Date();
-    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90); // 3 Bulan yang lalu
+    ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 730); // 2 tahun yang lalu
 
     try {
-      // Cari leads yang aktif DAN updated_at-nya lebih lama dari 90 hari lalu
+      // Cari leads yang aktif DAN updated_at-nya lebih lama dari 730 hari lalu
       const { data, error } = await supabase
         .from('leads')
         .update({ 
             is_archived: true, 
             archived_at: new Date().toISOString(),
-            catatan: 'Sistem: Diarsipkan otomatis karena tidak aktif selama 3 bulan.'
+            catatan: 'Sistem: Diarsipkan otomatis karena tidak aktif selama 2 tahun.'
         })
         .eq('is_archived', false) // Hanya yang masih aktif
-        .lt('updated_at', ninetyDaysAgo.toISOString()) // Less Than (Lebih lama dari) 90 hari lalu
+        .lt('updated_at', ninetyDaysAgo.toISOString()) // Less Than (Lebih lama dari) 730 hari lalu
         .select();
 
       if (error) throw error;
@@ -38,35 +38,39 @@ const initCronJobs = () => {
     }
   });
 
-  // --- JOB 2: AUTO-DELETE PERMANENT ---
+  // --- JOB 2: AUTO-HIDE OLD DATA (PENGGANTI DELETE) ---
   // Berjalan setiap hari jam 02:00 pagi
-  // Tugas: Hapus permanen leads yang sudah ada di arsip lebih dari 30 hari
+  // Tugas: Set is_hidden = true untuk leads yang sudah diarsip lebih dari 3 tahun (1095 hari)
   cron.schedule('0 2 * * *', async () => {
-    console.log('Running Auto-Delete Job...');
+    console.log('Running Auto-Hide Job...');
 
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30); // 30 Hari yang lalu
+    const twoYearsAgo = new Date();
+    twoYearsAgo.setDate(twoYearsAgo.getDate() - 1095); // 2 Tahun (365 * 3)
 
     try {
       const { data, error } = await supabase
         .from('leads')
-        .delete()
+        .update({ is_hidden: true }) // Update flag hidden, JANGAN DELETE
         .eq('is_archived', true) // Hanya yang statusnya arsip
-        .lt('archived_at', thirtyDaysAgo.toISOString()) // Less Than (Lebih lama dari) 30 hari lalu
-        .select(); // Select agar kita tahu berapa yang terhapus
+        .eq('is_hidden', false) // Hanya yang belum di-hide
+        .lt('archived_at', twoYearsAgo.toISOString()) // Lebih lama dari 3 tahun lalu
+        .select();
 
       if (error) throw error;
 
       if (data && data.length > 0) {
-        console.log(`🗑️ Berhasil menghapus permanen ${data.length} leads kadaluarsa.`);
+        console.log(`🔒 Berhasil menyembunyikan (hide) ${data.length} leads tua (> 2 tahun).`);
       } else {
-        console.log('ℹ️ Tidak ada leads kadaluarsa yang perlu dihapus hari ini.');
+        console.log('ℹ️ Tidak ada leads tua yang perlu disembunyikan hari ini.');
       }
     } catch (err) {
-      console.error('❌ Gagal menjalankan Auto-Delete:', err.message);
+      console.error('❌ Gagal menjalankan Auto-Hide:', err.message);
     }
   });
 
+  // --- JOB 3: AUTO-DELETE ANNOUNCEMENTS ---
+  // Berjalan setiap hari jam 03:00 pagi
+  // Tugas: Hapus pengumuman lama (> 7 hari) agar dashboard tidak penuh
   cron.schedule('0 3 * * *', async () => {
     console.log('Running Auto-Delete Announcements...');
     const sevenDaysAgo = new Date();

@@ -54,18 +54,6 @@ const ArchivedLeadsPage = () => {
     });
   };
 
-  // Membuka Modal Delete
-  const openDeleteModal = (id) => {
-    setConfirmModal({
-      isOpen: true,
-      title: 'Hapus Permanen',
-      message: 'PERINGATAN: Data akan dihapus secara permanen dan TIDAK BISA dikembalikan. Apakah Anda yakin ingin melanjutkan?',
-      type: 'danger',
-      action: () => handleProcessDelete(id),
-      isLoading: false
-    });
-  };
-
   const closeConfirmModal = () => {
     setConfirmModal(prev => ({ ...prev, isOpen: false }));
   };
@@ -207,13 +195,6 @@ const ArchivedLeadsPage = () => {
                               title="Pulihkan (Batalkan Arsip)"
                             >
                               <RefreshCcw className="w-4 h-4" />
-                            </button>
-                            <button 
-                              onClick={() => openDeleteModal(nasabah.id)}
-                              className="p-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                              title="Hapus Permanen"
-                            >
-                              <Trash2 className="w-4 h-4" />
                             </button>
                           </div>
                         </td>

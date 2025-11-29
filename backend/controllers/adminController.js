@@ -178,51 +178,6 @@ const adminController = {
     }
   },
 
-  // 4. Prune Audit Logs (Bersihkan Log Lama)
-  pruneAuditLogs: async (req, res) => {
-    let { days } = req.body; 
-    if (!days) days = 30; // Default 30 hari
-
-    const adminUser = req.user;
-
-    if (days < 7) {
-        return res.status(400).json({ message: "Batas waktu minimal adalah 7 hari demi keamanan data." });
-    }
-
-    try {
-      const cutoffDate = new Date();
-      cutoffDate.setDate(cutoffDate.getDate() - days);
-
-      // Hapus log yang lebih tua dari cutoffDate
-      const { data, error } = await supabase
-        .from('audit_logs')
-        .delete()
-        .lt('created_at', cutoffDate.toISOString())
-        .select();
-
-      if (error) throw error;
-
-      const deletedCount = data.length;
-
-      // Invalidate cache untuk audit logs
-      await cache.invalidate('admin:audit:logs:*');
-
-      // Catat aktivitas penghapusan ini (sebagai log baru yang tidak terhapus)
-      await logActivity(
-          adminUser.id, 
-          adminUser.email, 
-          'PRUNE_LOGS', 
-          `Menghapus ${deletedCount} baris log aktivitas yang lebih tua dari ${days} hari.`
-      );
-
-      res.json({ message: `Berhasil membersihkan ${deletedCount} data log lama.`, count: deletedCount });
-
-    } catch (error) {
-      console.error("Prune Logs Error:", error.message);
-      res.status(500).json({ message: error.message });
-    }
-  },
-
   getAnnouncements: async (req, res) => {
     const cacheKey = 'admin:announcements';
 
@@ -250,7 +205,7 @@ const adminController = {
     }
   },
 
-  // [BARU] Buat Pengumuman
+  // Buat Pengumuman
   createAnnouncement: async (req, res) => {
     const { title, description, type } = req.body;
     try {
