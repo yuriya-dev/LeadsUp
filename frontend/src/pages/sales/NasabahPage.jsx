@@ -193,7 +193,7 @@ const NasabahPage = () => {
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Daftar Leads</h1>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Daftar Leads</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">Kelola leads aktif Anda di sini</p>
           </div>
           {/* [UPDATE] Tombol Arsip */}

@@ -37,13 +37,11 @@ const LoginPage = () => {
   };
 
   return (
-    // [UPDATE] Background Dark Mode
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4 transition-colors duration-300">
       <Helmet>
         <title>Login | Bank Portal</title>
       </Helmet>
       
-      {/* [UPDATE] Card Background Dark Mode */}
       <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-2xl shadow-xl overflow-hidden transition-colors">
         {/* Header Section */}
         <div className="bg-[#184b86] p-8 text-center">

@@ -108,7 +108,7 @@ const CreditHistoryPage = () => {
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         
         {/* Header */}
-        <div className="mb-8">
+        <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
           <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Riwayat Pengajuan Kredit</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">Daftar semua pengajuan kredit yang telah masuk</p>
         </div>

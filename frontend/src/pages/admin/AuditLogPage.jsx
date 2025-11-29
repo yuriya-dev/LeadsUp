@@ -90,12 +90,9 @@ const AuditLogPage = () => {
       </Helmet>
 
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-          <div>
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Audit Log</h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">Rekaman aktivitas dan keamanan sistem</p>
-          </div>
-          {/* [HAPUS] Tombol Bersihkan Log */}
+        <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Audit Log</h1>
+            <p className="text-slate-500 dark:text-slate-400 mt-1">Rekaman aktivitas dan keamanan sistem</p>
         </div>
 
         <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 transition-colors">
