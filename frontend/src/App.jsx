@@ -27,6 +27,7 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import LeadDistributionPage from './pages/admin/LeadDistributionPage';
 import AdminPerformancePage from './pages/admin/AdminPerformancePage';
 import AuditLogPage from './pages/admin/AuditLogPage';
+import BroadcastPage from './pages/admin/BroadcastPage';
 
 // --- COMPONENTS UTILS ---
 const FullScreenLoader = () => (
@@ -126,6 +127,7 @@ function AppRoutes() {
         <Route path="audit-logs" element={<AuditLogPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="arsip" element={<ArchivedLeadsPage />} />
+        <Route path="broadcast" element={<BroadcastPage />} />
         
         <Route path="*" element={<div className="p-8 text-slate-500 dark:text-slate-400">Halaman Tidak Ditemukan</div>} />
       </Route>

@@ -11,7 +11,8 @@ import {
   Menu,
   X,
   Building2,
-  User
+  User,
+  MessageCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -70,7 +71,8 @@ const AdminLayout = () => {
     { category: 'Manajemen', items: [
         { id: 'users', label: 'Data Sales', icon: Users, path: '/admin/users' },
         { id: 'leads-pool', label: 'Distribusi Leads', icon: Database, path: '/admin/leads-distribution' },
-        { id: 'credits', label: 'Pengajuan Kredit', icon: FileText, path: '/admin/kredit' }, 
+        { id: 'credits', label: 'Pengajuan Kredit', icon: FileText, path: '/admin/kredit' },
+        { id: 'broadcast', label: 'WA Broadcast', icon: MessageCircle, path: '/admin/broadcast' },
     ]},
     { category: 'Laporan', items: [
         { id: 'performance', label: 'Performa Tim', icon: BarChart3, path: '/admin/performance' },

@@ -5,6 +5,7 @@ const authController = require('../controllers/authController');
 const leadsController = require('../controllers/leadsController');
 const userController = require('../controllers/userController');
 const adminController = require('../controllers/adminController');
+const campaignController = require('../controllers/campaignController');
 const creditController = require('../controllers/creditController');
 
 const authenticateToken = require('../middleware/authMiddleware');
@@ -46,5 +47,9 @@ router.post('/admin/announcements', authenticateToken, adminController.createAnn
 router.post('/credits', authenticateToken, creditController.createCredit);
 router.get('/credits', authenticateToken, creditController.getCredits);
 router.patch('/credits/:id/status', authenticateToken, creditController.updateCreditStatus);
+
+// --- Campaign Routes ---
+router.post('/admin/broadcast', authenticateToken, campaignController.sendBroadcast);
+router.get('/admin/broadcast-history', authenticateToken, campaignController.getCampaignHistory);
 
 module.exports = router;
