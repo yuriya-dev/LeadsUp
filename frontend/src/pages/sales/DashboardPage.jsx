@@ -89,7 +89,7 @@ const DashboardPage = () => {
   }
 
   return (
-    // [UPDATE] Background dark mode dan transisi warna
+    // Background dark mode dan transisi warna
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Dashboard | Bank Portal</title>
@@ -98,7 +98,7 @@ const DashboardPage = () => {
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Dashboard</h1>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Dashboard</h1>
         </div>
 
         {/* KPI Cards */}

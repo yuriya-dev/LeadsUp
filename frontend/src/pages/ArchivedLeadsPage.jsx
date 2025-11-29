@@ -97,7 +97,6 @@ const ArchivedLeadsPage = () => {
   );
 
   return (
-    // [UPDATE] Background dark mode
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Arsip Leads | Bank Portal</title>
@@ -107,11 +106,11 @@ const ArchivedLeadsPage = () => {
         {/* Header */}
         <div className="mb-6">
           <button 
-            onClick={() => navigate('/nasabah')}
+            onClick={() => navigate(-1)}
             className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span className="font-medium text-sm">Kembali ke Daftar Aktif</span>
+            <ArrowLeft className="w-6 h-6" />
+            <span className="font-medium text-lg">Kembali ke Daftar Aktif</span>
           </button>
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

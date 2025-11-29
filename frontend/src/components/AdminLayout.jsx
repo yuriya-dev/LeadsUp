@@ -195,7 +195,7 @@ const AdminLayout = () => {
         </header>
 
         {/* Main content background */}
-        <main ref={mainContentRef} className="flex-1 overflow-auto p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+        <main ref={mainContentRef} className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
           <Outlet />
         </main>
       </div>

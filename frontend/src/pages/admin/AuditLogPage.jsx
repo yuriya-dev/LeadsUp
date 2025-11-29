@@ -84,114 +84,117 @@ const AuditLogPage = () => {
   };
 
   return (
-    <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Audit Log | Bank Portal</title>
       </Helmet>
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
-        <div>
-            <h1 className="text-2xl font-bold text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Audit Log</h1>
-            <p className="text-slate-500 dark:text-slate-400 mt-1">Rekaman aktivitas dan keamanan sistem</p>
-        </div>
-        {/* [HAPUS] Tombol Bersihkan Log */}
-      </div>
 
-      <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 transition-colors">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-          <input 
-            type="text" 
-            placeholder="Cari di seluruh log..." 
-            value={searchQuery}
-            onChange={handleSearchChange}
-            className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 transition-colors"
-          />
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden flex flex-col min-h-[500px] transition-colors">
-        {/* Table Content */}
-        <div className="flex-1 overflow-x-auto">
-            {isLoading ? (
-            <div className="h-64 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
-            ) : (
-            <table className="w-full text-left border-collapse">
-                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
-                <tr>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase w-48">Waktu</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase w-48">User</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase w-40">Aksi</th>
-                    <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Detail</th>
-                </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                {logs.length > 0 ? logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
-                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">
-                        <div className="flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
-                        {formatDate(log.created_at)}
-                        </div>
-                    </td>
-                    <td className="px-6 py-4">
-                        <div className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200">
-                        <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />
-                        {log.user_name || 'System'}
-                        </div>
-                    </td>
-                    <td className="px-6 py-4">
-                        <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${getActionColor(log.action)}`}>
-                        {log.action}
-                        </span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
-                        {log.details}
-                    </td>
-                    </tr>
-                )) : (
-                    <tr>
-                    <td colSpan="4" className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
-                        <div className="flex flex-col items-center gap-2">
-                        <ShieldAlert className="w-8 h-8 text-slate-300 dark:text-slate-600" />
-                        <span>Tidak ada data log yang cocok.</span>
-                        </div>
-                    </td>
-                    </tr>
-                )}
-                </tbody>
-            </table>
-            )}
+      <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+          <div>
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Audit Log</h1>
+              <p className="text-slate-500 dark:text-slate-400 mt-1">Rekaman aktivitas dan keamanan sistem</p>
+          </div>
+          {/* [HAPUS] Tombol Bersihkan Log */}
         </div>
 
-        {/* Pagination Controls */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between">
-            <div className="text-sm text-slate-500 dark:text-slate-400">
-                Total <span className="font-semibold text-slate-900 dark:text-white">{totalItems}</span> aktivitas
-            </div>
-            
-            <div className="flex items-center gap-2">
-                <button
-                    onClick={handlePrevPage}
-                    disabled={currentPage === 1 || isLoading}
-                    className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                    <ChevronLeft className="w-4 h-4" />
-                </button>
-                
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-300 px-2">
-                    Halaman {currentPage} dari {totalPages || 1}
-                </span>
-
-                <button
-                    onClick={handleNextPage}
-                    disabled={currentPage === totalPages || isLoading}
-                    className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                >
-                    <ChevronRight className="w-4 h-4" />
-                </button>
-            </div>
+        <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 transition-colors">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
+            <input 
+              type="text" 
+              placeholder="Cari di seluruh log..." 
+              value={searchQuery}
+              onChange={handleSearchChange}
+              className="w-full pl-10 pr-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400 transition-colors"
+            />
+          </div>
         </div>
 
+        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden flex flex-col min-h-[500px] transition-colors">
+          {/* Table Content */}
+          <div className="flex-1 overflow-x-auto">
+              {isLoading ? (
+              <div className="h-64 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
+              ) : (
+              <table className="w-full text-left border-collapse">
+                  <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
+                  <tr>
+                      <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase w-48">Waktu</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase w-48">User</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase w-40">Aksi</th>
+                      <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Detail</th>
+                  </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                  {logs.length > 0 ? logs.map((log) => (
+                      <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+                      <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                          <div className="flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+                          {formatDate(log.created_at)}
+                          </div>
+                      </td>
+                      <td className="px-6 py-4">
+                          <div className="flex items-center gap-2 text-sm font-medium text-slate-800 dark:text-slate-200">
+                          <User className="w-4 h-4 text-slate-400 dark:text-slate-500" />
+                          {log.user_name || 'System'}
+                          </div>
+                      </td>
+                      <td className="px-6 py-4">
+                          <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${getActionColor(log.action)}`}>
+                          {log.action}
+                          </span>
+                      </td>
+                      <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
+                          {log.details}
+                      </td>
+                      </tr>
+                  )) : (
+                      <tr>
+                      <td colSpan="4" className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                          <div className="flex flex-col items-center gap-2">
+                          <ShieldAlert className="w-8 h-8 text-slate-300 dark:text-slate-600" />
+                          <span>Tidak ada data log yang cocok.</span>
+                          </div>
+                      </td>
+                      </tr>
+                  )}
+                  </tbody>
+              </table>
+              )}
+          </div>
+
+          {/* Pagination Controls */}
+          <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between">
+              <div className="text-sm text-slate-500 dark:text-slate-400">
+                  Total <span className="font-semibold text-slate-900 dark:text-white">{totalItems}</span> aktivitas
+              </div>
+              
+              <div className="flex items-center gap-2">
+                  <button
+                      onClick={handlePrevPage}
+                      disabled={currentPage === 1 || isLoading}
+                      className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                      <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  
+                  <span className="text-sm font-medium text-slate-700 dark:text-slate-300 px-2">
+                      Halaman {currentPage} dari {totalPages || 1}
+                  </span>
+
+                  <button
+                      onClick={handleNextPage}
+                      disabled={currentPage === totalPages || isLoading}
+                      className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                  >
+                      <ChevronRight className="w-4 h-4" />
+                  </button>
+              </div>
+          </div>
+
+        </div>
       </div>
 
       <Toast isVisible={showToast} message={toastMsg} onClose={() => setShowToast(false)} />
