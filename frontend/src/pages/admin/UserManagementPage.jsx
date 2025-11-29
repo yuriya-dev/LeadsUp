@@ -112,14 +112,14 @@ const UserManagementPage = () => {
   };
 
   return (
-    <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       <Helmet>
         <title>User Management | Bank Portal</title>
       </Helmet>
       
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-centermb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700 gap-4">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Data Sales Team</h1>
+          <h1 className="text-2xl font-bold text-[#184b86] dark:text-white transition-colors">Data Sales Team</h1>
           <p className="text-slate-500 dark:text-slate-400 mt-1">Kelola akses dan anggota tim sales</p>
         </div>
         <button 

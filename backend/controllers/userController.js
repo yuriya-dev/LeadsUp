@@ -1,15 +1,28 @@
 const supabase = require('../config/supabaseClient');
+const cache = require('../utils/cache');
 
 const userController = {
   // Ambil semua user
   getAllUsers: async (req, res) => {
+    const cacheKey = 'users:all';
+
     try {
+      // Cek cache terlebih dahulu
+      const cachedData = await cache.get(cacheKey);
+      if (cachedData) {
+        return res.json(cachedData);
+      }
+
       const { data, error } = await supabase
         .from('users')
         .select('*')
         .order('created_at', { ascending: false });
 
       if (error) throw error;
+
+      // Simpan ke cache (TTL 5 menit)
+      await cache.set(cacheKey, data, 300);
+
       res.json(data);
     } catch (error) {
       console.error("Gagal mengambil users:", error.message);
@@ -96,6 +109,9 @@ const userController = {
       const { error: dbError } = await supabase.from('users').update(dbUpdates).eq('id', id);
       if (dbError) throw dbError;
 
+      // Invalidate cache untuk users
+      await cache.invalidate('users:*');
+
       res.json({ message: 'User berhasil diperbarui' });
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -128,6 +144,10 @@ const userController = {
 
       // 5. Hapus manual dari public jika belum terhapus
       await supabase.from('users').delete().eq('id', id);
+
+      // Invalidate cache untuk users dan leads
+      await cache.invalidate('users:*');
+      await cache.invalidate('leads:*');
 
       res.json({ message: 'User berhasil dihapus.' });
     } catch (error) {

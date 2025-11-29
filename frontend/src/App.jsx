@@ -35,41 +35,41 @@ const FullScreenLoader = () => (
   </div>
 );
 
-// 1. Sales Route
+// 1. Sales Route (KHUSUS SALES)
 const SalesRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <FullScreenLoader />;
   if (!user) return <Navigate to="/login" replace />;
 
-  // Jika Admin, lempar ke dashboard admin
-  if (user.user_metadata?.role === 'admin') {
+  const role = user.user_metadata?.role;
+  if (role === 'admin' || role === 'super_admin') {
     return <Navigate to="/admin/dashboard" replace />;
   }
   
   return children;
 };
 
-// 2. Admin Route
+// 2. Admin Route (ADMIN & SUPER ADMIN)
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <FullScreenLoader />;
   if (!user) return <Navigate to="/login" replace />;
   
-  // Hanya role 'admin' yang boleh masuk
-  if (user.user_metadata?.role !== 'admin') {
+  const role = user.user_metadata?.role;
+  if (role !== 'admin' && role !== 'super_admin') {
     return <Navigate to="/dashboard" replace />;
   }
   
   return children;
 };
 
-// 3. Public Route
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <FullScreenLoader />;
   
   if (user) {
-    if (user.user_metadata?.role === 'admin') return <Navigate to="/admin/dashboard" replace />;
+    const role = user.user_metadata?.role;
+    if (role === 'admin' || role === 'super_admin') return <Navigate to="/admin/dashboard" replace />;
     return <Navigate to="/dashboard" replace />;
   }
 

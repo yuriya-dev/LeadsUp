@@ -11,7 +11,7 @@
     "express": "^5.1.0",
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^4.2.1",
-    "redis": "^5.10.0"
+    "redis": "^4.6.11"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",

@@ -1,22 +1,29 @@
-const redis = require('redis');
+const { createClient } = require("redis");
 
-// Gunakan REDIS_URL dari .env jika ada (untuk Production/Render), 
-// jika tidak, gunakan localhost default
-const client = redis.createClient({
-  url: process.env.REDIS_URL || 'redis://127.0.0.1:6379'
+// Flag untuk mendeteksi apakah Redis aktif
+let redisEnabled = true;
+
+const client = createClient({
+    url: process.env.REDIS_URL || "redis://127.0.0.1:6379"
 });
 
-client.on('error', (err) => console.error('❌ Redis Client Error:', err.message));
-client.on('connect', () => console.log('✅ Redis Connected'));
+client.on("error", (err) => {
+    console.error("❌ [REDIS] Error:", err.message);
+    redisEnabled = false;
+});
 
+client.on("connect", () => {
+    console.log("✅ [REDIS] Connected");
+});
+
+// Connect Redis sekali saja (non-blocking)
 (async () => {
-  if (!client.isOpen) {
     try {
         await client.connect();
-    } catch (error) {
-        console.warn("⚠️ Gagal konek ke Redis. Fitur cache akan dimatikan sementara.");
+    } catch (e) {
+        redisEnabled = false;
+        console.log("⚠️ Redis tidak aktif, cache dinonaktifkan.");
     }
-  }
 })();
 
-module.exports = client;
+module.exports = { client, redisEnabled };

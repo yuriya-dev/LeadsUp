@@ -1,10 +1,19 @@
 const supabase = require('../config/supabaseClient');
 const logActivity = require('../utils/logger'); // Pastikan path ini benar
+const cache = require('../utils/cache');
 
 const adminController = {
   // 1. Get Dashboard Stats (Global)
   getDashboardStats: async (req, res) => {
+    const cacheKey = 'admin:dashboard:stats';
+
     try {
+      // Cek cache terlebih dahulu
+      const cachedData = await cache.get(cacheKey);
+      if (cachedData) {
+        return res.json(cachedData);
+      }
+
       // Hitung Total Sales Agent
       const { count: salesCount, error: userError } = await supabase
         .from('users')
@@ -38,13 +47,18 @@ const adminController = {
         return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
       }).length;
 
-      res.json({
+      const stats = {
         totalSales: salesCount || 0,
         totalLeads,
         contactedLeads: interested, // Jumlah yang tertarik/closed
         conversionRate,
         newLeadsThisMonth
-      });
+      };
+
+      // Simpan ke cache (TTL 10 menit)
+      await cache.set(cacheKey, stats, 600);
+
+      res.json(stats);
 
     } catch (error) {
       console.error("Admin Stats Error:", error.message);
@@ -54,7 +68,15 @@ const adminController = {
 
   // 2. Get Team Performance (Leaderboard)
   getTeamPerformance: async (req, res) => {
+    const cacheKey = 'admin:team:performance';
+
     try {
+        // Cek cache terlebih dahulu
+        const cachedData = await cache.get(cacheKey);
+        if (cachedData) {
+          return res.json(cachedData);
+        }
+
         // Ambil Sales
         const { data: sales, error: salesError } = await supabase
             .from('users')
@@ -102,6 +124,9 @@ const adminController = {
 
         // Urutkan berdasarkan revenue tertinggi
         performanceData.sort((a, b) => b.potential_revenue - a.potential_revenue);
+
+        // Simpan ke cache (TTL 10 menit)
+        await cache.set(cacheKey, performanceData, 600);
 
         res.json(performanceData);
     } catch (error) {
@@ -179,6 +204,9 @@ const adminController = {
 
       const deletedCount = data.length;
 
+      // Invalidate cache untuk audit logs
+      await cache.invalidate('admin:audit:logs:*');
+
       // Catat aktivitas penghapusan ini (sebagai log baru yang tidak terhapus)
       await logActivity(
           adminUser.id, 
@@ -196,7 +224,15 @@ const adminController = {
   },
 
   getAnnouncements: async (req, res) => {
+    const cacheKey = 'admin:announcements';
+
     try {
+      // Cek cache terlebih dahulu
+      const cachedData = await cache.get(cacheKey);
+      if (cachedData) {
+        return res.json(cachedData);
+      }
+
       const { data, error } = await supabase
         .from('announcements')
         .select('*')
@@ -204,6 +240,10 @@ const adminController = {
         .limit(10); // Ambil 10 terakhir
 
       if (error) throw error;
+
+      // Simpan ke cache (TTL 5 menit)
+      await cache.set(cacheKey, data, 300);
+
       res.json(data);
     } catch (error) {
       res.status(500).json({ message: error.message });
@@ -220,6 +260,9 @@ const adminController = {
         .select();
 
       if (error) throw error;
+      
+      // Invalidate cache untuk announcements
+      await cache.delete('admin:announcements');
       
       res.status(201).json(data[0]);
     } catch (error) {

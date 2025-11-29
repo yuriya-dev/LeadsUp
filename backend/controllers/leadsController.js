@@ -1,25 +1,19 @@
 const supabase = require('../config/supabaseClient');
 const logActivity = require('../utils/logger');
-const cache = require('../utils/cacheHelper'); // [BARU] Import Cache Helper
+const cache = require('../utils/cache');
 
 const leadsController = {
-  // 1. Get All Leads (Dengan Caching)
   getAllLeads: async (req, res) => {
     try {
       const user = req.user;
+      const cacheKey = `leads:${user.role}:${user.id}`;
 
-      // Buat Key Cache Unik berdasarkan Role & ID User
-      // Admin punya cache sendiri, setiap Sales punya cache sendiri
-      const cacheKey = `leads:list:${user.role}:${user.id}`;
-
-      // A. Cek Cache Dulu
+      // Cek cache terlebih dahulu
       const cachedData = await cache.get(cacheKey);
       if (cachedData) {
-        // console.log(`🚀 Hit Cache: ${cacheKey}`); // Uncomment untuk debug
         return res.json(cachedData);
       }
 
-      // B. Jika Cache Miss, Query Database
       let query = supabase
         .from('leads')
         .select(`
@@ -32,6 +26,7 @@ const leadsController = {
         .order('created_at', { ascending: false });
 
       // Filter Hak Akses
+      // Jika user BUKAN admin, hanya tampilkan leads yang ditugaskan padanya
       if (user.role !== 'admin') {
         query = query.eq('assigned_to', user.id);
       }
@@ -48,8 +43,8 @@ const leadsController = {
         sales_name: lead.users ? (Array.isArray(lead.users) ? lead.users[0]?.name : lead.users.name) : 'Belum Ditugaskan'
       }));
 
-      // C. Simpan ke Cache (Exp 1 Jam)
-      await cache.set(cacheKey, formattedData, 3600);
+      // Simpan ke cache (TTL 5 menit)
+      await cache.set(cacheKey, formattedData, 300);
 
       res.json(formattedData);
     } catch (error) {
@@ -58,7 +53,6 @@ const leadsController = {
     }
   },
   
-  // Assign Leads (Hapus Cache)
   assignLeads: async (req, res) => {
     const { leadIds, salesId } = req.body;
     const adminUser = req.user; 
@@ -79,8 +73,8 @@ const leadsController = {
 
       if (error) throw error;
 
-      // [CACHE INVALIDATION] Hapus semua cache leads karena pembagian data berubah
-      await cache.clearPattern('leads:list:*');
+      // Invalidate cache untuk leads
+      await cache.invalidate('leads:*');
 
       await logActivity(
           adminUser?.id, 
@@ -95,17 +89,17 @@ const leadsController = {
     }
   },
 
-  // Distribusi Otomatis (Hapus Cache)
+    // Distribusi Otomatis (Round Robin / Rata)
   autoDistributeLeads: async (req, res) => {
     const adminUser = req.user;
 
     try {
-      // 1. Ambil Unassigned
+      // 1. Ambil semua Leads yang belum di-assign (Unassigned)
       const { data: unassignedLeads, error: leadsError } = await supabase
         .from('leads')
         .select('id')
         .is('assigned_to', null)
-        .eq('is_archived', false);
+        .eq('is_archived', false); // Jangan distribusikan yang arsip
 
       if (leadsError) throw leadsError;
 
@@ -113,7 +107,7 @@ const leadsController = {
         return res.status(400).json({ message: "Tidak ada leads yang perlu didistribusikan." });
       }
 
-      // 2. Ambil Sales
+      // 2. Ambil semua Sales Agent
       const { data: agents, error: agentsError } = await supabase
         .from('users')
         .select('id, name')
@@ -125,23 +119,28 @@ const leadsController = {
         return res.status(400).json({ message: "Tidak ada sales agent yang tersedia." });
       }
 
-      // 3. Algoritma Distribusi
+      // 3. Algoritma Distribusi (Membagi rata)
       const totalLeads = unassignedLeads.length;
       const totalAgents = agents.length;
       let leadsProcessed = 0;
 
+      // Kita akan melakukan update per agent (Batch Update) agar hemat request
+      // Hitung berapa leads per agent (misal 100 leads, 3 agent = ~33 per agent)
       const chunkSize = Math.ceil(totalLeads / totalAgents);
 
+      // Array Promises untuk menjalankan update secara paralel
       const updatePromises = agents.map((agent, index) => {
+        // Ambil potongan array leads untuk agent ini
         const start = index * chunkSize;
         const end = start + chunkSize;
         const leadsForAgent = unassignedLeads.slice(start, end);
         const leadIds = leadsForAgent.map(l => l.id);
 
-        if (leadIds.length === 0) return Promise.resolve();
+        if (leadIds.length === 0) return Promise.resolve(); // Skip jika kosong
 
         leadsProcessed += leadIds.length;
 
+        // Update DB: Set assigned_to = agent.id untuk list ID tersebut
         return supabase
           .from('leads')
           .update({ 
@@ -151,10 +150,11 @@ const leadsController = {
           .in('id', leadIds);
       });
 
+      // Tunggu semua update selesai
       await Promise.all(updatePromises);
 
-      // [CACHE INVALIDATION]
-      await cache.clearPattern('leads:list:*');
+      // Invalidate cache untuk leads
+      await cache.invalidate('leads:*');
 
       // 4. Catat Log
       await logActivity(
@@ -175,7 +175,6 @@ const leadsController = {
     }
   },
 
-  // Import Leads (Hapus Cache)
   importLeads: async (req, res) => {
     const { leads } = req.body; 
     const user = req.user;
@@ -186,14 +185,19 @@ const leadsController = {
 
     try {
       const formattedLeads = leads.map(lead => ({
+          // Field Wajib
           nama: lead.nama,
           telepon: lead.telepon,
+          
+          // Field Data Diri Lengkap (Ambil dari hasil parsing CSV)
           umur: lead.umur ? parseInt(lead.umur) : null,
           jenis_kelamin: lead.jenis_kelamin || '-',
           pekerjaan: lead.pekerjaan || 'Lainnya',
           sektor_industri: lead.sektor_industri || '-',
           status_pernikahan: lead.status_pernikahan || '-',
           domisili: lead.domisili || '-',
+          
+          // Field Sistem (Default)
           prioritas: lead.prioritas ? lead.prioritas.toLowerCase() : 'medium',
           probabilitas_ml: lead.probabilitas_ml ? parseInt(lead.probabilitas_ml) : 50,
           saldo: lead.saldo ? parseFloat(lead.saldo) : 0,
@@ -211,8 +215,8 @@ const leadsController = {
 
       if (error) throw error;
 
-      // [CACHE INVALIDATION]
-      await cache.clearPattern('leads:list:*');
+      // Invalidate cache untuk leads
+      await cache.invalidate('leads:*');
 
       await logActivity(
           user?.id, 
@@ -230,7 +234,15 @@ const leadsController = {
 
   getLeadById: async (req, res) => {
     const { id } = req.params;
+    const cacheKey = `lead:${id}`;
+
     try {
+        // Cek cache terlebih dahulu
+        const cachedData = await cache.get(cacheKey);
+        if (cachedData) {
+          return res.json(cachedData);
+        }
+
         const { data, error } = await supabase
             .from('leads')
             .select('*')
@@ -240,6 +252,9 @@ const leadsController = {
         if (error) throw error;
         if (!data) return res.status(404).json({ message: "Lead tidak ditemukan" });
 
+        // Simpan ke cache (TTL 10 menit)
+        await cache.set(cacheKey, data, 600);
+
         res.json(data);
     } catch (error) {
         res.status(500).json({ message: error.message });
@@ -247,7 +262,15 @@ const leadsController = {
   },
 
   getArchivedLeads: async (req, res) => {
+    const cacheKey = 'leads:archived';
+
     try {
+      // Cek cache terlebih dahulu
+      const cachedData = await cache.get(cacheKey);
+      if (cachedData) {
+        return res.json(cachedData);
+      }
+
       const { data, error } = await supabase
         .from('leads')
         .select('*')
@@ -255,13 +278,16 @@ const leadsController = {
         .order('archived_at', { ascending: false });
 
       if (error) throw error;
+
+      // Simpan ke cache (TTL 5 menit)
+      await cache.set(cacheKey, data, 300);
+
       res.json(data);
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
   },
 
-  // Update Lead (Hapus Cache)
   updateLead: async (req, res) => {
     const { id } = req.params;
     const updates = req.body;
@@ -276,8 +302,9 @@ const leadsController = {
 
       if (error) throw error;
 
-      // [CACHE INVALIDATION]
-      await cache.clearPattern('leads:list:*');
+      // Invalidate cache untuk lead ini dan leads list
+      await cache.delete(`lead:${id}`);
+      await cache.invalidate('leads:*');
 
       await logActivity(
           user?.id, 
@@ -292,7 +319,6 @@ const leadsController = {
     }
   },
 
-  // Archive Lead (Hapus Cache)
   archiveLead: async (req, res) => {
     const { id } = req.params;
     const user = req.user;
@@ -309,8 +335,10 @@ const leadsController = {
 
       if (error) throw error;
 
-      // [CACHE INVALIDATION]
-      await cache.clearPattern('leads:list:*');
+      // Invalidate cache untuk lead ini dan leads list
+      await cache.delete(`lead:${id}`);
+      await cache.invalidate('leads:*');
+      await cache.delete('leads:archived');
 
       await logActivity(user?.id, user?.email, 'ARCHIVE_LEAD', `Mengarsipkan lead ID: ${id}`);
 
@@ -320,7 +348,6 @@ const leadsController = {
     }
   },
 
-  // Delete Lead (Hapus Cache)
   deleteLead: async (req, res) => {
     const { id } = req.params;
     const user = req.user;
@@ -333,8 +360,9 @@ const leadsController = {
 
       if (error) throw error;
 
-      // [CACHE INVALIDATION]
-      await cache.clearPattern('leads:list:*');
+      // Invalidate cache untuk lead ini dan leads list
+      await cache.delete(`lead:${id}`);
+      await cache.invalidate('leads:*');
 
       await logActivity(user?.id, user?.email, 'DELETE_LEAD', `Menghapus permanen lead ID: ${id}`);
 

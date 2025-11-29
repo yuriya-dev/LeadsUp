@@ -122,8 +122,8 @@ const ArchivedLeadsPage = () => {
             onClick={() => navigate('/nasabah')}
             className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
           >
-            <ArrowLeft className="w-6 h-6" />
-            <span className="font-medium text-lg">Kembali ke Daftar Aktif</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span className="font-medium text-sm">Kembali ke Daftar Aktif</span>
           </button>
           
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

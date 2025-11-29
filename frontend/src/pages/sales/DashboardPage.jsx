@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Phone, TrendingUp, Users, Clock, Target, Loader2, Megaphone, Bell, Info, ArrowRight } from 'lucide-react';
+import { Phone, TrendingUp, Users, Clock, Target, Loader2, Megaphone, Bell, Info } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
-import { useNavigate } from 'react-router-dom';
 
 import leadService from '../../services/leadService';
 import NasabahList from '../../components/NasabahList';
@@ -10,7 +9,6 @@ import ActionModal from '../../components/modal/ActionModal';
 import KPICard from '../../components/analytics/KPICard';
 
 const DashboardPage = () => {
-  const navigate = useNavigate();
   const [leadsData, setLeadsData] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -91,6 +89,7 @@ const DashboardPage = () => {
   }
 
   return (
+    // [UPDATE] Background dark mode dan transisi warna
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Dashboard | Bank Portal</title>
@@ -99,40 +98,29 @@ const DashboardPage = () => {
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Dashboard</h1>
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Dashboard</h1>
         </div>
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-2 sm:gap-3 md:gap-4 mb-4 sm:mb-8">
           {kpis.map((kpi, index) => (
-            <KPICard 
-              key={index}
-              title={kpi.label}
-              value={kpi.value}
-              icon={kpi.icon}
-              colorClass={kpi.colorClass}
-            />
+             <KPICard 
+               key={index}
+               title={kpi.label}
+               value={kpi.value}
+               icon={kpi.icon}
+               colorClass={kpi.colorClass}
+             />
           ))}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Kolom Kiri: Tabel Leads */}
             <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden flex flex-col transition-colors">
-                
-                {/* [PERBAIKAN] Header Tabel yang Lebih Rapi & Friendly */}
-                <div className="p-5 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <h2 className="text-lg font-bold text-slate-800 dark:text-white truncate">Riwayat Kontak Terakhir</h2>
-                        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5 truncate">5 aktivitas terbaru tim sales</p>
-                    </div>
-                    <button 
-                      onClick={() => navigate('/nasabah')}
-                      className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 shrink-0 self-start sm:self-auto"
-                    >
-                      Lihat Semua <ArrowRight className="w-3 h-3" />
-                    </button>
+                <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 transition-colors">
+                    <h2 className="text-base sm:text-lg md:text-xl font-bold text-slate-800 dark:text-white text-center sm:text-left">Leads yang Sudah Dihubungi</h2>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1 text-center sm:text-left">5 leads terakhir yang telah dikontak</p>
                 </div>
-
                 <div className="flex-1 overflow-hidden">
                     <NasabahList 
                         data={recentContactedLeads} 
@@ -159,7 +147,7 @@ const DashboardPage = () => {
 
                 <div className="space-y-3 flex-1 overflow-y-auto custom-scrollbar pr-2">
                     {announcements.length > 0 ? announcements.map((item) => (
-                        // [UPDATE] Item Announcement Dark Mode
+                        // [UPDATE] Item pengumuman dark mode
                         <div key={item.id} className="p-3 rounded-lg border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                             <div className="flex items-start gap-3">
                                 <div className={`mt-0.5 p-1.5 rounded-full shrink-0 ${

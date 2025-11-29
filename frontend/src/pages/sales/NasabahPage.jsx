@@ -178,6 +178,7 @@ const NasabahPage = () => {
   }
 
   return (
+    // [UPDATE] Background dark mode
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
       <Helmet>
         <title>Daftar Leads | Bank Portal</title>
@@ -192,10 +193,10 @@ const NasabahPage = () => {
         {/* Header */}
         <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-[#184b86] dark:text-white transition-colors">Daftar Leads</h1>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-slate-800 dark:text-white transition-colors" style={{ color: '#184b86' }}>Daftar Leads</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">Kelola leads aktif Anda di sini</p>
           </div>
-          {/* Tombol Arsip */}
+          {/* [UPDATE] Tombol Arsip */}
           <button 
             onClick={() => navigate('/arsip')}
             className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors w-full sm:w-auto justify-center"
@@ -209,7 +210,7 @@ const NasabahPage = () => {
         <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 mb-4 sm:mb-6">
           <div className="flex-1 relative">
             <Search className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4 sm:w-5 sm:h-5" />
-            {/* Input Search */}
+            {/* [UPDATE] Input Search */}
             <input
               type="text"
               placeholder="Cari nama, telepon, atau pekerjaan..."

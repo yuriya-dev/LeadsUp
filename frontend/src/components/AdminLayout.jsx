@@ -38,8 +38,10 @@ const AdminLayout = () => {
   const displayAvatar = user?.user_metadata?.avatar_url || null;
 
   const userRole = user?.user_metadata?.role || 'admin';
-  const roleLabel = 'Administrator';
-  const roleBadgeColor = 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200';
+  const roleLabel = userRole === 'super_admin' ? 'Super Administrator' : 'Administrator';
+  const roleBadgeColor = userRole === 'super_admin' 
+    ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200' 
+    : 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200';
 
   useEffect(() => {
     if (mainContentRef.current) {
@@ -191,7 +193,7 @@ const AdminLayout = () => {
         </header>
 
         {/* Main content background */}
-        <main ref={mainContentRef} className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
+        <main ref={mainContentRef} className="flex-1 overflow-auto p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
           <Outlet />
         </main>
       </div>
