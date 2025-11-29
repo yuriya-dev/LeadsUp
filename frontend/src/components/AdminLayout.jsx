@@ -38,11 +38,8 @@ const AdminLayout = () => {
   const displayEmail = user?.email || 'admin@bank.com';
   const displayAvatar = user?.user_metadata?.avatar_url || null;
 
-  const userRole = user?.user_metadata?.role || 'admin';
-  const roleLabel = userRole === 'super_admin' ? 'Super Administrator' : 'Administrator';
-  const roleBadgeColor = userRole === 'super_admin' 
-    ? 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-200' 
-    : 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200';
+  const roleLabel = "Administrator";
+  const roleBadgeColor = "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200";
 
   useEffect(() => {
     if (mainContentRef.current) {

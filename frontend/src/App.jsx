@@ -43,21 +43,21 @@ const SalesRoute = ({ children }) => {
   if (!user) return <Navigate to="/login" replace />;
 
   const role = user.user_metadata?.role;
-  if (role === 'admin' || role === 'super_admin') {
+  if (role === 'admin') {
     return <Navigate to="/admin/dashboard" replace />;
   }
   
   return children;
 };
 
-// 2. Admin Route (ADMIN & SUPER ADMIN)
+// 2. Admin Route
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
   if (loading) return <FullScreenLoader />;
   if (!user) return <Navigate to="/login" replace />;
   
   const role = user.user_metadata?.role;
-  if (role !== 'admin' && role !== 'super_admin') {
+  if (role !== 'admin') {
     return <Navigate to="/dashboard" replace />;
   }
   
@@ -70,7 +70,7 @@ const PublicRoute = ({ children }) => {
   
   if (user) {
     const role = user.user_metadata?.role;
-    if (role === 'admin' || role === 'super_admin') return <Navigate to="/admin/dashboard" replace />;
+    if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
     return <Navigate to="/dashboard" replace />;
   }
 

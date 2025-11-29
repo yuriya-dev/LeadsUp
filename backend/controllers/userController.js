@@ -61,6 +61,8 @@ const userController = {
         throw dbError;
       }
 
+      await cache.clearPattern('users:*'); 
+
       res.status(201).json({ message: 'User berhasil dibuat', user: authData.user });
     } catch (error) {
       console.error("Gagal membuat user:", error.message);
@@ -74,10 +76,6 @@ const userController = {
     const { email, name, role, password, avatar_url } = req.body;
     const requester = req.user;
 
-    if (requester.role !== 'admin' && requester.role !== 'super_admin' && requester.id !== id) {
-        return res.status(403).json({ message: "Akses ditolak." });
-    }
-
     try {
       const updates = {
           user_metadata: { full_name: name, avatar_url }
@@ -88,8 +86,8 @@ const userController = {
           updated_at: new Date().toISOString()
       };
 
-      // Super Admin & Admin boleh ganti role/email
-      if (requester.role === 'admin' || requester.role === 'super_admin') {
+      // Admin boleh ganti role/email
+      if (requester.role === 'admin') {
           updates.email = email;
           updates.user_metadata.role = role;
           updates.email_confirm = true;
@@ -118,17 +116,10 @@ const userController = {
     }
   },
 
-  // Delete User hanya untuk SUPER ADMIN
+  // Delete User
   deleteUser: async (req, res) => {
     const { id } = req.params;
     const requester = req.user; // User yang sedang login
-
-    // 1. CEK ROLE: Hanya 'super_admin' yang boleh menghapus
-    if (requester.role !== 'super_admin') {
-        return res.status(403).json({ 
-            message: "Akses Ditolak: Hanya Super Admin yang dapat menghapus user." 
-        });
-    }
 
     try {
       // 2. Unassign Leads

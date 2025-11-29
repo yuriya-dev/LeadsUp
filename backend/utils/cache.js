@@ -82,6 +82,19 @@ const cache = {
     }
   },
 
+  clearPattern: async (pattern) => {
+    if (!redisClient.isOpen) return;
+    
+    try {
+      const keys = await redisClient.keys(pattern);
+      if (keys.length > 0) {
+        await redisClient.del(keys);
+      }
+    } catch (error) {
+      // Ignore error
+    }
+  },
+
   /**
    * Hapus semua cache
    * @returns {Promise<boolean>}
