@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FileText, Search, Calendar, DollarSign, User, Clock, CheckCircle, XCircle, Loader2, Eye, X, Briefcase, AlignLeft, Target } from 'lucide-react';
+import { FileText, Search, Calendar, ChevronLeft, ChevronRight ,User, Clock, CheckCircle, XCircle, Loader2, Eye, X, Briefcase, AlignLeft, Target } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import leadService from '../services/leadService';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +13,10 @@ const CreditHistoryPage = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const { user } = useAuth();
   const isAdmin = user?.user_metadata?.role === 'admin';
+
+  // State Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
   
   // State Modal & Toast
   const [selectedCredit, setSelectedCredit] = useState(null);
@@ -46,7 +50,6 @@ const CreditHistoryPage = () => {
   }, []);
 
   // --- Handler Modal ---
-  
   const openDetailModal = (credit) => {
       setSelectedCredit(credit);
       setIsDetailOpen(true);
@@ -90,6 +93,20 @@ const CreditHistoryPage = () => {
     (item.nama_nasabah || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
     (item.jenis_kredit || '').toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Hitung index data
+  const totalPages = Math.ceil(filteredCredits.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedCredits = filteredCredits.slice(startIndex, endIndex);
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage(prev => prev - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(prev => prev + 1);
+  };
 
   const getStatusBadge = (status) => {
       switch(status) {
@@ -147,11 +164,12 @@ const CreditHistoryPage = () => {
                       </tr>
                    </thead>
                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                      {filteredCredits.length > 0 ? filteredCredits.map((item) => (
+                      {/* [UPDATE] Menggunakan paginatedCredits bukan filteredCredits */}
+                      {paginatedCredits.length > 0 ? paginatedCredits.map((item) => (
                          <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                             <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">
                                 <div className="flex items-center gap-2">
-                                   <Calendar className="w-4 h-4 text-slate-400" />
+                                   <Calendar className="w-4 h-4 text-slate-400 dark:text-slate-500" />
                                    {new Date(item.created_at).toLocaleDateString('id-ID')}
                                 </div>
                             </td>
@@ -164,7 +182,7 @@ const CreditHistoryPage = () => {
                             {isAdmin && (
                                 <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">
                                     <div className="flex items-center gap-1.5">
-                                        <User className="w-3.5 h-3.5 text-slate-400" />
+                                        <User className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500" />
                                         {item.sales_name}
                                     </div>
                                 </td>
@@ -174,7 +192,6 @@ const CreditHistoryPage = () => {
                             </td>
                             <td className="px-6 py-4 text-center">
                                 <div className="flex justify-center gap-2">
-                                    {/* Tombol Detail (Untuk Semua User) */}
                                     <button 
                                         onClick={() => openDetailModal(item)}
                                         className="p-1.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
@@ -183,7 +200,6 @@ const CreditHistoryPage = () => {
                                         <Eye className="w-4 h-4" />
                                     </button>
 
-                                    {/* Tombol Admin (Hanya jika Pending & User Admin) */}
                                     {isAdmin && item.status === 'pending' && (
                                         <>
                                             <button 
@@ -208,7 +224,9 @@ const CreditHistoryPage = () => {
                       )) : (
                           <tr>
                              <td colSpan={isAdmin ? 8 : 7} className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
-                                Belum ada data pengajuan kredit.
+                                {isAdmin 
+                                    ? "Belum ada data pengajuan kredit dari seluruh sales." 
+                                    : "Anda belum memiliki riwayat pengajuan kredit."}
                              </td>
                           </tr>
                       )}
@@ -216,6 +234,54 @@ const CreditHistoryPage = () => {
                 </table>
               </div>
            )}
+        </div>
+
+        {/* Pagination Controls */}
+        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between rounded-b-xl mt-[-1px] relative z-10">
+          <div className="text-sm text-slate-500 dark:text-slate-400">
+              Menampilkan <span className="font-medium text-slate-900 dark:text-white">{Math.min(startIndex + 1, filteredCredits.length)} - {Math.min(endIndex, filteredCredits.length)}</span> dari <span className="font-medium text-slate-900 dark:text-white">{filteredCredits.length}</span> data
+          </div>
+          
+          <div className="flex items-center gap-2">
+              <button
+                  onClick={handlePrevPage}
+                  disabled={currentPage === 1 || isLoading}
+                  className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                  <ChevronLeft className="w-4 h-4" />
+              </button>
+              
+              {/* Simple Page Indicator */}
+              <div className="hidden sm:flex gap-1">
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                      let pageNum = i + 1;
+                      if (totalPages > 5 && currentPage > 3) pageNum = currentPage - 2 + i;
+                      if (pageNum > totalPages) return null;
+                      
+                      return (
+                          <button
+                              key={pageNum}
+                              onClick={() => setCurrentPage(pageNum)}
+                              className={`w-8 h-8 text-xs font-medium rounded-lg border transition-colors ${
+                                  currentPage === pageNum
+                                      ? 'bg-blue-600 text-white border-blue-600'
+                                      : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
+                              }`}
+                          >
+                              {pageNum}
+                          </button>
+                      );
+                  })}
+              </div>
+
+              <button
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages || isLoading}
+                  className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                  <ChevronRight className="w-4 h-4" />
+              </button>
+          </div>
         </div>
       
       <Toast isVisible={showToast} message={toastMsg} onClose={() => setShowToast(false)} />
