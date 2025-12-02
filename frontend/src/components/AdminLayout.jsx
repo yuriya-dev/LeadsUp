@@ -154,7 +154,6 @@ const AdminLayout = () => {
                       }`}
                       style={isActive ? { backgroundColor: '#184b86' } : {}}
                     >
-                      {/* Icon color */}
                       <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white'}`} />
                       <span className="font-medium text-sm">{item.label}</span>
                     </Link>
@@ -178,10 +177,12 @@ const AdminLayout = () => {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-w-0 max-w-full">
+      <div className="flex-1 flex flex-col lg:ml-64 min-w-0 max-w-full overflow-hidden">
         {/* Mobile Header */}
         <header className="lg:hidden bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm transition-colors duration-300 h-16 flex items-center justify-between px-4">
-            <button onClick={() => setSidebarOpen(true)} className="text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white"><Menu className="w-6 h-6" /></button>
+            <button onClick={() => setSidebarOpen(true)} className="text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">
+              <Menu className="w-6 h-6" />
+            </button>
             <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#184b86' }}>
                     <Building2 className="w-4 h-4 text-white" />
@@ -191,8 +192,7 @@ const AdminLayout = () => {
             <div className="w-6" />
         </header>
 
-        {/* Main content background */}
-        <main ref={mainContentRef} className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800 transition-colors duration-300">
+        <main ref={mainContentRef} className="flex-1 overflow-auto p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
           <Outlet />
         </main>
       </div>
