@@ -17,10 +17,7 @@ out/
 .env.development.local
 .env.test.local
 .env.production.local
-
-# ML artifacts
-*.pkl
-ml/bank-additional/
+.kiro
 
 # Logs
 logs/

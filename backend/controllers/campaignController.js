@@ -3,7 +3,7 @@ const waService = require('../services/whatsappService');
 const logActivity = require('../utils/logger');
 
 const campaignController = {
-  // Kirim Broadcast
+  // utk Broadcast
   sendBroadcast: async (req, res) => {
     const { title, message, target_priority } = req.body;
     const user = req.user;
@@ -13,7 +13,7 @@ const campaignController = {
     }
 
     try {
-      // 1. Filter Target Audience dari database Leads
+      // Target Audience dari database Leads
       let query = supabase
         .from('leads')
         .select('id, nama, telepon')

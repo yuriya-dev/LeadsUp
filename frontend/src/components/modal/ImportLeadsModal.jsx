@@ -29,28 +29,55 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
     }
   };
 
+  /**
+   * Parse CSV dengan support untuk demographic data dan ML features
+   * Requirements: 1.1, 4.1
+   * 
+   * Demographic columns: nama, telepon, pekerjaan, sektor_industri, domisili, 
+   *                      umur, jenis_kelamin, status_pernikahan, status_kontak, saldo
+   * ML features: age, job, marital, education, default, housing, loan, contact, 
+   *              month, day_of_week, campaign, pdays, previous, poutcome, 
+   *              emp.var.rate, cons.price.idx, cons.conf.idx, euribor3m, nr.employed
+   */
   const parseCSV = (text) => {
     const lines = text.split('\n');
     const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, '')); 
     const result = [];
+    
+    // ML feature column mappings (exact match for ML API)
+    const mlFeatureColumns = [
+      'age', 'job', 'marital', 'education', 'default', 'housing', 'loan',
+      'contact', 'month', 'day_of_week', 'campaign', 'pdays', 'previous',
+      'poutcome', 'emp.var.rate', 'cons.price.idx', 'cons.conf.idx', 
+      'euribor3m', 'nr.employed'
+    ];
+    
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue; 
       const obj = {};
       const currentline = lines[i].split(',');
+      
       for (let j = 0; j < headers.length; j++) {
-        const headerLower = headers[j].toLowerCase();
+        const header = headers[j];
+        const headerLower = header.toLowerCase();
         let val = currentline[j] ? currentline[j].trim().replace(/"/g, '') : '';
-        if (headerLower.includes('nama')) obj['nama'] = val;
-        else if (headerLower.includes('telepon') || headerLower.includes('nomor')) obj['telepon'] = val;
-        else if (headerLower.includes('pekerjaan')) obj['pekerjaan'] = val;
-        else if (headerLower.includes('domisili') || headerLower.includes('kota')) obj['domisili'] = val;
-        else if (headerLower.includes('umur')) obj['umur'] = val;
-        else if (headerLower.includes('jenis kelamin') || headerLower.includes('gender')) obj['jenis_kelamin'] = val;
-        else if (headerLower.includes('sektor') || headerLower.includes('industri')) obj['sektor_industri'] = val;
-        else if (headerLower.includes('nikah') || headerLower.includes('kawin')) obj['status_pernikahan'] = val;
-        else if (headerLower.includes('prioritas')) obj['prioritas'] = val;
-        else if (headerLower.includes('probabilitas') || headerLower.includes('skor')) obj['probabilitas_ml'] = val;
-        else if (headerLower.includes('saldo') || headerLower.includes('balance')) obj['saldo'] = val;
+        
+        // Demographic data mapping - consistent with database column names
+        if (headerLower === 'nama') obj['nama'] = val;
+        else if (headerLower === 'telepon' || headerLower === 'telpon' || headerLower.includes('nomor')) obj['telepon'] = val;
+        else if (headerLower === 'pekerjaan') obj['pekerjaan'] = val;
+        else if (headerLower === 'domisili' || headerLower.includes('kota')) obj['domisili'] = val;
+        else if (headerLower === 'umur') obj['umur'] = val;
+        else if (headerLower === 'jenis_kelamin' || headerLower.includes('gender')) obj['jenis_kelamin'] = val;
+        else if (headerLower === 'sektor_industri' || headerLower.includes('sektor')) obj['sektor_industri'] = val;
+        else if (headerLower === 'status_pernikahan' || headerLower.includes('nikah')) obj['status_pernikahan'] = val;
+        else if (headerLower === 'status_kontak') obj['status_kontak'] = val;
+        else if (headerLower === 'saldo' || headerLower.includes('balance')) obj['saldo'] = val;
+        
+        // ML feature columns (exact match for ML API)
+        else if (mlFeatureColumns.includes(header)) {
+          obj[header] = val;
+        }
       }
       result.push(obj);
     }
@@ -87,13 +114,55 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
     onClose();
   };
 
+  /**
+   * Download CSV template dengan semua kolom demographic dan ML features
+   * Requirements: 4.1, 4.2
+   */
   const downloadTemplate = () => {
-    const csvContent = "Nama Lengkap,Nomor Telepon,Umur,Jenis Kelamin,Pekerjaan,Sektor Industri,Status Pernikahan,Domisili,Prioritas,Probabilitas\nBudi Santoso,08123456789,45,Laki-laki,Pengusaha,Teknologi,Menikah,Jakarta,high,85\nSiti Aminah,08198765432,30,Perempuan,Guru,Pendidikan,Belum Menikah,Bandung,medium,60";
+    // Header: Demographic columns + ML feature columns
+    const headers = [
+      // Demographic columns (10 fields) - consistent with database
+      'nama', 'telepon', 'pekerjaan', 'sektor_industri', 'domisili', 
+      'umur', 'jenis_kelamin', 'status_pernikahan', 'status_kontak', 'saldo',
+      // ML feature columns (19 fields)
+      'age', 'job', 'marital', 'education', 'default', 'housing', 'loan',
+      'contact', 'month', 'day_of_week', 'campaign', 'pdays', 'previous',
+      'poutcome', 'emp.var.rate', 'cons.price.idx', 'cons.conf.idx', 
+      'euribor3m', 'nr.employed'
+    ];
+    
+    // Example data row with valid ML feature values
+    const exampleRow1 = [
+      // Demographic data
+      'Budi Santoso', '08123456789', 'Pengusaha', 'Teknologi', 'Jakarta',
+      '35', 'Pria', 'Menikah', 'Aktif', '50000000',
+      // ML features (matching ML API expected values)
+      '35', 'entrepreneur', 'married', 'university.degree', 'no', 'yes', 'no',
+      'cellular', 'may', 'mon', '1', '999', '0',
+      'nonexistent', '1.1', '93.994', '-36.4', '4.857', '5191.0'
+    ];
+    
+    const exampleRow2 = [
+      // Demographic data
+      'Siti Aminah', '08198765432', 'Admin', 'Pendidikan', 'Bandung',
+      '28', 'Wanita', 'Lajang', 'Perlu Follow Up', '25000000',
+      // ML features
+      '28', 'admin.', 'single', 'high.school', 'no', 'no', 'no',
+      'telephone', 'jul', 'thu', '2', '6', '1',
+      'failure', '-1.8', '92.893', '-46.2', '1.313', '5099.1'
+    ];
+    
+    const csvContent = [
+      headers.join(','),
+      exampleRow1.join(','),
+      exampleRow2.join(',')
+    ].join('\n');
+    
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'template_leads_lengkap.csv';
+    a.download = 'template_leads_ml.csv';
     a.click();
   };
 

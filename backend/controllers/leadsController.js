@@ -1,6 +1,12 @@
 const supabase = require('../config/supabaseClient');
 const logActivity = require('../utils/logger');
 const cache = require('../utils/cache');
+const { 
+  predictLead, 
+  extractMlFeatures, 
+  extractDemographicData,
+  DEFAULT_ML_VALUES 
+} = require('../services/mlService');
 
 const leadsController = {
   getAllLeads: async (req, res) => {
@@ -175,6 +181,10 @@ const leadsController = {
     }
   },
 
+  /**
+   * Import leads dari CSV dengan ML prediction
+   * Requirements: 1.1, 1.2, 1.3, 1.7, 2.1, 2.2, 2.3
+   */
   importLeads: async (req, res) => {
     const { leads } = req.body; 
     const user = req.user;
@@ -184,29 +194,51 @@ const leadsController = {
     }
 
     try {
-      const formattedLeads = leads.map(lead => ({
-          // Field Wajib
-          nama: lead.nama,
-          telepon: lead.telepon,
+      const formattedLeads = [];
+      
+      // Process each lead with ML prediction
+      for (const lead of leads) {
+        // Extract ML features dari CSV row (Requirements: 1.1)
+        const mlFeatures = extractMlFeatures(lead);
+        
+        // Call ML API untuk prediksi (Requirements: 1.2, 2.1, 2.2, 2.3)
+        let mlResult;
+        try {
+          mlResult = await predictLead(mlFeatures);
+        } catch (mlError) {
+          // Handle partial failures - use default values (Requirements: 2.3)
+          console.error(`ML prediction failed for lead ${lead.nama}:`, mlError.message);
+          mlResult = DEFAULT_ML_VALUES;
+        }
+        
+        // Extract demographic data (Requirements: 1.1)
+        const demographicData = extractDemographicData(lead);
+        
+        // Format lead dengan ML results (Requirements: 1.7)
+        formattedLeads.push({
+          // Demographic data
+          nama: demographicData.nama,
+          telepon: demographicData.telepon,
+          umur: demographicData.umur,
+          jenis_kelamin: demographicData.jenis_kelamin || '-',
+          pekerjaan: demographicData.pekerjaan || 'Lainnya',
+          sektor_industri: demographicData.sektor_industri || '-',
+          status_pernikahan: demographicData.status_pernikahan || '-',
+          domisili: demographicData.domisili || '-',
+          saldo: demographicData.saldo,
           
-          // Field Data Diri Lengkap (Ambil dari hasil parsing CSV)
-          umur: lead.umur ? parseInt(lead.umur) : null,
-          jenis_kelamin: lead.jenis_kelamin || '-',
-          pekerjaan: lead.pekerjaan || 'Lainnya',
-          sektor_industri: lead.sektor_industri || '-',
-          status_pernikahan: lead.status_pernikahan || '-',
-          domisili: lead.domisili || '-',
+          // ML prediction results (Requirements: 1.3, 1.4, 1.5, 1.6)
+          probabilitas_ml: mlResult.probabilitas_ml,
+          prioritas: mlResult.prioritas,
           
-          // Field Sistem (Default)
-          prioritas: lead.prioritas ? lead.prioritas.toLowerCase() : 'medium',
-          probabilitas_ml: lead.probabilitas_ml ? parseInt(lead.probabilitas_ml) : 50,
-          saldo: lead.saldo ? parseFloat(lead.saldo) : 0,
-          status_kontak: 'not-contacted',
+          // System fields - status_kontak dari CSV atau default
+          status_kontak: demographicData.status_kontak,
           assigned_to: null,
           is_archived: false,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString()
-      }));
+        });
+      }
 
       const { data, error } = await supabase
         .from('leads')
@@ -222,10 +254,13 @@ const leadsController = {
           user?.id, 
           user?.email, 
           'IMPORT_LEADS', 
-          `Mengimport ${data.length} leads baru via CSV`
+          `Mengimport ${data.length} leads baru via CSV dengan ML scoring`
       );
 
-      res.status(201).json({ message: `Berhasil mengimport ${data.length} leads.`, count: data.length });
+      res.status(201).json({ 
+        message: `Berhasil mengimport ${data.length} leads dengan ML scoring.`, 
+        count: data.length 
+      });
     } catch (error) {
       console.error("Import Error:", error.message);
       res.status(500).json({ message: error.message });

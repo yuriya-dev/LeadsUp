@@ -120,8 +120,24 @@ case "$CMD" in
     ;;
 
   local)
-    echo "[run.sh] Starting services locally (backend + frontend)."
+    echo "[run.sh] Starting services locally (backend + frontend + ml)."
     echo "  Make sure dependencies are installed and environment files configured."
+
+    # Start ML service first
+    if [ -d "$ROOT_DIR/ml" ]; then
+      echo "-> Starting ML service (FastAPI on port 8000)"
+      (cd "$ROOT_DIR/ml" && {
+        if [ -f ".venv/bin/activate" ]; then
+          source .venv/bin/activate
+        fi
+        uvicorn main:app --host 0.0.0.0 --port 8000
+      }) &
+      ML_PID=$!
+      echo "   ML service started with PID: $ML_PID"
+      sleep 2  # Wait for ML service to start
+    else
+      echo "  ml folder not found - ML scoring will use defaults"
+    fi
 
     if [ -d "$ROOT_DIR/backend" ]; then
       echo "-> Starting backend (npm run dev)"
@@ -140,7 +156,7 @@ case "$CMD" in
     fi
 
     echo "[run.sh] Started local processes. Press Ctrl+C to stop."
-    trap 'echo "Stopping..."; kill ${BACKEND_PID:-0} ${FRONTEND_PID:-0} 2>/dev/null || true; exit 0' INT TERM
+    trap 'echo "Stopping..."; kill ${ML_PID:-0} ${BACKEND_PID:-0} ${FRONTEND_PID:-0} 2>/dev/null || true; exit 0' INT TERM
     wait
     ;;
 
