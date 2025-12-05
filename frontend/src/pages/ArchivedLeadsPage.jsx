@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, RefreshCcw, Trash2, Search, Archive, Loader2 } from 'lucide-react';
+import { ArrowLeft, RefreshCcw, Search, Archive, Loader2 } from 'lucide-react'; // Hapus Trash2
 import { Helmet } from 'react-helmet-async';
 import leadService from '../services/leadService';
 import Toast from '../components/Toast'; 
@@ -54,6 +54,8 @@ const ArchivedLeadsPage = () => {
     });
   };
 
+  // [HAPUS] Fungsi openDeleteModal dihapus karena penghapusan ditangani oleh sistem otomatis
+
   const closeConfirmModal = () => {
     setConfirmModal(prev => ({ ...prev, isOpen: false }));
   };
@@ -74,21 +76,7 @@ const ArchivedLeadsPage = () => {
     }
   };
 
-  const handleProcessDelete = async (id) => {
-    setConfirmModal(prev => ({ ...prev, isLoading: true }));
-    try {
-      await leadService.deleteLead(id);
-      
-      setToastMessage('Data berhasil dihapus secara permanen.');
-      setShowToast(true);
-      fetchArchivedLeads();
-      closeConfirmModal();
-    } catch (error) {
-      console.error("Gagal menghapus lead:", error);
-      alert("Terjadi kesalahan saat menghapus data.");
-      closeConfirmModal();
-    }
-  };
+  // [HAPUS] Fungsi handleProcessDelete dihapus
 
   // Filter pencarian di halaman arsip
   const filteredLeads = archivedLeads.filter(n => 
@@ -106,7 +94,7 @@ const ArchivedLeadsPage = () => {
         {/* Header */}
         <div className="mb-6">
           <button 
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/nasabah')}
             className="flex items-center gap-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
           >
             <ArrowLeft className="w-6 h-6" />
@@ -120,7 +108,7 @@ const ArchivedLeadsPage = () => {
                 Arsip Leads
               </h1>
               <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
-                Data leads yang tidak aktif atau ditunda. Akan dihapus otomatis setelah 30 hari.
+                Data leads yang tidak aktif atau ditunda. Akan dihide otomatis setelah 3 tahun (1095 hari).
               </p>
             </div>
 
@@ -155,14 +143,14 @@ const ArchivedLeadsPage = () => {
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   {filteredLeads.map((nasabah) => {
-                    // Hitung sisa hari sebelum soft-delete
                     const archiveDateStr = nasabah.archived_at || nasabah.created_at;
                     const archiveDate = new Date(archiveDateStr); 
                     
-                    const deleteDate = new Date(archiveDate);
-                    deleteDate.setDate(deleteDate.getDate() + 30); // +30 hari
+                    // Hitung sisa waktu sebelum di-hide (3 tahun)
+                    const hideDate = new Date(archiveDate);
+                    hideDate.setDate(hideDate.getDate() + 1095); // + 3 Tahun
                     const now = new Date();
-                    const diffTime = deleteDate - now;
+                    const diffTime = hideDate - now;
                     const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 
                     return (
@@ -179,11 +167,11 @@ const ArchivedLeadsPage = () => {
                         </td>
                         <td className="px-6 py-4">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                            daysLeft <= 5 
+                            daysLeft <= 30 
                               ? 'bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200' 
                               : 'bg-slate-100 dark:bg-slate-700 text-slate-800 dark:text-slate-300'
                           }`}>
-                            {daysLeft > 0 ? `${daysLeft} hari` : 'Kedaluwarsa'}
+                            {daysLeft > 0 ? `${daysLeft} hari lagi` : 'Akan Disembunyikan'}
                           </span>
                         </td>
                         <td className="px-6 py-4">
@@ -195,6 +183,7 @@ const ArchivedLeadsPage = () => {
                             >
                               <RefreshCcw className="w-4 h-4" />
                             </button>
+                            {/* Tombol Hapus dihapus sesuai permintaan */}
                           </div>
                         </td>
                       </tr>

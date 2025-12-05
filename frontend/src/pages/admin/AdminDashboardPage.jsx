@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Users, Target, TrendingUp, BarChart3, Briefcase, Loader2, Database, Server, Activity, Clock, Bell, Megaphone, Info, Plus } from 'lucide-react';
+import { Users, Target, TrendingUp, BarChart3, Briefcase, Loader2, Database, Server, Activity, Clock, Bell, Megaphone, Info, Plus, Edit2, Trash2 } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 
 import adminService from '../../services/adminService';
 import KPICard from '../../components/analytics/KPICard';
 import CreateAnnouncementModal from '../../components/modal/CreateAnnouncementModal';
+import ConfirmationModal from '../../components/modal/ConfirmationModal';
 import Toast from '../../components/Toast'; 
 
 const AdminDashboardPage = () => {
@@ -15,6 +16,8 @@ const AdminDashboardPage = () => {
 
   // State Modal & Toast
   const [isAnnouncementModalOpen, setIsAnnouncementModalOpen] = useState(false);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState(null);
+  const [deleteModal, setDeleteModal] = useState({ isOpen: false, id: null });
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
@@ -64,9 +67,36 @@ const AdminDashboardPage = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Handler sukses buat pengumuman
+  const handleAddClick = () => {
+      setSelectedAnnouncement(null); // Reset mode create
+      setIsAnnouncementModalOpen(true);
+  };
+
+  const handleEditClick = (item) => {
+      setSelectedAnnouncement(item); // Set data untuk diedit
+      setIsAnnouncementModalOpen(true);
+  };
+
+  const handleDeleteClick = (id) => {
+      setDeleteModal({ isOpen: true, id });
+  };
+
+  const confirmDelete = async () => {
+      if (!deleteModal.id) return;
+      try {
+          await adminService.deleteAnnouncement(deleteModal.id);
+          setToastMsg('Pengumuman dihapus!');
+          setShowToast(true);
+          fetchAllData();
+      } catch (error) {
+          alert('Gagal menghapus pengumuman');
+      } finally {
+          setDeleteModal({ isOpen: false, id: null });
+      }
+  };
+
   const handleAnnouncementSuccess = () => {
-    setToastMsg('Pengumuman berhasil dipublikasikan!');
+    setToastMsg('Pengumuman berhasil disimpan!');
     setShowToast(true);
     fetchAllData(); 
   };
@@ -297,60 +327,85 @@ const AdminDashboardPage = () => {
               </div>
               </div>
 
-              {/* Announcements Panel */}
-              <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 flex flex-col h-full transition-colors">
-                  <div className="flex items-center justify-between mb-4">
-                      <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                          <Megaphone className="w-5 h-5 text-orange-500" />
-                          Pengumuman
-                      </h2>
-                      <button 
-                          onClick={() => setIsAnnouncementModalOpen(true)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-lg transition-colors"
-                      >
-                          <Plus className="w-3.5 h-3.5" />
-                          Buat Baru
-                      </button>
-                  </div>
+            {/* Announcements Panel (UPDATED) */}
+            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 flex flex-col h-full transition-colors">
+                <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                        <Megaphone className="w-5 h-5 text-orange-500" /> Pengumuman
+                    </h2>
+                    {/* [UPDATE] Tombol Tambah */}
+                    <button onClick={handleAddClick} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded-lg transition-colors">
+                        <Plus className="w-3.5 h-3.5" /> Buat Baru
+                    </button>
+                </div>
 
-                  <div className="space-y-3 flex-1 overflow-y-auto max-h-[300px] pr-2 custom-scrollbar">
-                      {announcements.length > 0 ? announcements.map((item) => (
-                          <div key={item.id} className="p-3 rounded-lg border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
-                              <div className="flex items-start gap-3">
-                                  <div className={`mt-0.5 p-1.5 rounded-full flex-shrink-0 ${
-                                      item.type === 'warning' ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' :
-                                      item.type === 'success' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' :
-                                      'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-                                  }`}>
-                                      {item.type === 'warning' ? <Bell className="w-4 h-4" /> : 
-                                      item.type === 'success' ? <Target className="w-4 h-4" /> :
-                                      <Info className="w-4 h-4" />}
-                                  </div>
-                                  <div>
-                                      <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{item.title}</h3>
-                                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{item.description}</p>
-                                      <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2">{formatTime(item.created_at)}</p>
-                                  </div>
-                              </div>
-                          </div>
-                      )) : (
-                          <div className="flex flex-col items-center justify-center h-40 text-slate-400 dark:text-slate-500">
-                              <Megaphone className="w-8 h-8 mb-2 opacity-50" />
-                              <p className="text-sm">Belum ada pengumuman.</p>
-                          </div>
-                      )}
-                  </div>
-              </div>
+                <div className="space-y-3 flex-1 overflow-y-auto max-h-[300px] pr-2 custom-scrollbar">
+                    {announcements.length > 0 ? announcements.map((item) => (
+                        // [UPDATE] Item dengan Tombol Edit/Hapus
+                        <div key={item.id} className="group p-3 rounded-lg border border-slate-100 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors relative">
+                            <div className="flex items-start gap-3">
+                                <div className={`mt-0.5 p-1.5 rounded-full shrink-0 ${
+                                    item.type === 'warning' ? 'bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400' :
+                                    item.type === 'success' ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' :
+                                    'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
+                                }`}>
+                                    {item.type === 'warning' ? <Bell className="w-4 h-4" /> : item.type === 'success' ? <Target className="w-4 h-4" /> : <Info className="w-4 h-4" />}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200 pr-6">{item.title}</h3>
+                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{item.description}</p>
+                                    <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2">{formatTime(item.created_at)}</p>
+                                </div>
+                            </div>
+
+                            {/* [BARU] Tombol Edit & Delete (Muncul saat Hover) */}
+                            <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button 
+                                    onClick={() => handleEditClick(item)} 
+                                    className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-slate-600 rounded transition-colors"
+                                    title="Edit"
+                                >
+                                    <Edit2 className="w-3.5 h-3.5" />
+                                </button>
+                                <button 
+                                    onClick={() => handleDeleteClick(item.id)} 
+                                    className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-slate-600 rounded transition-colors"
+                                    title="Hapus"
+                                >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </div>
+                    )) : (
+                        <div className="flex flex-col items-center justify-center h-40 text-slate-400 dark:text-slate-500">
+                            <Megaphone className="w-8 h-8 mb-2 opacity-50" />
+                            <p className="text-sm">Belum ada pengumuman aktif (7 hari terakhir).</p>
+                        </div>
+                    )}
+                </div>
+            </div>
           </div>
 
         </div>
         
-        {/* Modal Pengumuman */}
-        <CreateAnnouncementModal 
-          isOpen={isAnnouncementModalOpen}
-          onClose={() => setIsAnnouncementModalOpen(false)}
-          onSaveSuccess={handleAnnouncementSuccess}
-        />
+      {/* Modal Create/Edit */}
+      <CreateAnnouncementModal 
+        isOpen={isAnnouncementModalOpen}
+        onClose={() => setIsAnnouncementModalOpen(false)}
+        onSaveSuccess={handleAnnouncementSuccess}
+        announcementToEdit={selectedAnnouncement}
+      />
+
+      {/* Modal Delete */}
+      <ConfirmationModal 
+         isOpen={deleteModal.isOpen}
+         onClose={() => setDeleteModal({ isOpen: false, id: null })}
+         onConfirm={confirmDelete}
+         title="Hapus Pengumuman?"
+         message="Pengumuman ini akan dihapus permanen."
+         type="danger"
+         confirmLabel="Hapus"
+      />
 
         {/* Toast Notification */}
         <Toast 

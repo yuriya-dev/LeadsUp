@@ -179,27 +179,57 @@ const adminController = {
   },
 
   getAnnouncements: async (req, res) => {
-    const cacheKey = 'admin:announcements';
-
     try {
-      // Cek cache terlebih dahulu
-      const cachedData = await cache.get(cacheKey);
-      if (cachedData) {
-        return res.json(cachedData);
-      }
+      // Hitung tanggal 7 hari yang lalu
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
       const { data, error } = await supabase
         .from('announcements')
         .select('*')
-        .order('created_at', { ascending: false })
-        .limit(10); // Ambil 10 terakhir
+        .gte('created_at', sevenDaysAgo.toISOString()) // Hanya ambil yang > 7 hari lalu
+        .order('created_at', { ascending: false });
+
+      if (error) throw error;
+      res.json(data);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
+
+  // Update Pengumuman
+  updateAnnouncement: async (req, res) => {
+    const { id } = req.params;
+    const { title, description, type } = req.body;
+    const user = req.user;
+
+    try {
+      const { data, error } = await supabase
+        .from('announcements')
+        .update({ title, description, type })
+        .eq('id', id)
+        .select();
 
       if (error) throw error;
 
-      // Simpan ke cache (TTL 5 menit)
-      await cache.set(cacheKey, data, 300);
+      await logActivity(user.id, user.email, 'UPDATE_ANNOUNCEMENT', `Mengedit pengumuman: ${title}`);
+      res.json(data[0]);
+    } catch (error) {
+      res.status(500).json({ message: error.message });
+    }
+  },
 
-      res.json(data);
+  // Delete Pengumuman
+  deleteAnnouncement: async (req, res) => {
+    const { id } = req.params;
+    const user = req.user;
+
+    try {
+      const { error } = await supabase.from('announcements').delete().eq('id', id);
+      if (error) throw error;
+
+      await logActivity(user.id, user.email, 'DELETE_ANNOUNCEMENT', `Menghapus pengumuman ID: ${id}`);
+      res.json({ message: "Pengumuman dihapus" });
     } catch (error) {
       res.status(500).json({ message: error.message });
     }
