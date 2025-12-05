@@ -6,7 +6,7 @@ This document lists all required environment variables for the Bank Marketing Pr
 
 ```bash
 # Server Configuration
-PORT=3000
+PORT=5000
 NODE_ENV=development # or production
 API_VERSION=v1
 
@@ -41,7 +41,7 @@ SENTRY_DSN=your-sentry-dsn
 # Example values for local development:
 ```
 ```env
-PORT=3000
+PORT=5000
 NODE_ENV=development
 API_VERSION=v1
 DATABASE_URL=postgresql://postgres:password@localhost:5432/bank_marketing
@@ -55,7 +55,7 @@ LOG_LEVEL=debug
 
 ```bash
 # API Configuration
-VITE_API_URL=http://localhost:3000
+VITE_API_URL=http://localhost:5000
 VITE_API_TIMEOUT=5000
 
 # Supabase
@@ -76,7 +76,7 @@ VITE_SENTRY_DSN=your-frontend-sentry-dsn
 # Example values for local development:
 ```
 ```env
-VITE_API_URL=http://localhost:3000
+VITE_API_URL=http://localhost:5000
 VITE_SUPABASE_URL=http://localhost:54321
 VITE_SUPABASE_ANON_KEY=local-anon-key
 VITE_ENABLE_ANALYTICS=false
@@ -115,7 +115,7 @@ COMPOSE_PROJECT_NAME=bank-marketing
 DOCKER_BUILDKIT=1
 
 # Container Configuration
-BACKEND_PORT=3000
+BACKEND_PORT=5000
 FRONTEND_PORT=5173
 POSTGRES_PORT=5432
 
@@ -128,7 +128,7 @@ POSTGRES_DB=bank_marketing
 ```
 ```env
 COMPOSE_PROJECT_NAME=bank-marketing
-BACKEND_PORT=3000
+BACKEND_PORT=5000
 FRONTEND_PORT=5173
 POSTGRES_USER=postgres
 POSTGRES_PASSWORD=localpassword

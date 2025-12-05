@@ -164,7 +164,6 @@ const CreditHistoryPage = () => {
                       </tr>
                    </thead>
                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-                      {/* [UPDATE] Menggunakan paginatedCredits bukan filteredCredits */}
                       {paginatedCredits.length > 0 ? paginatedCredits.map((item) => (
                          <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                             <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">

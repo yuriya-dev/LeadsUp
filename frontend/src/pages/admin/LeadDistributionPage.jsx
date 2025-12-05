@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, UserPlus, Filter, Users, CheckSquare, Square, Loader2, UploadCloud, Zap, Archive } from 'lucide-react';
+import { Search, UserPlus, Filter, Users, CheckSquare, Square, Loader2, UploadCloud, Zap, Archive, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 
 import leadService from '../../services/leadService';
@@ -24,6 +24,10 @@ const LeadDistributionPage = () => {
   const [selectedLeads, setSelectedLeads] = useState([]);
   const [selectedSales, setSelectedSales] = useState('');
   
+  // Pagination State
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 25; 
+
   const [showToast, setShowToast] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
@@ -69,6 +73,11 @@ const LeadDistributionPage = () => {
     fetchData();
   }, []);
 
+  // Reset ke halaman 1 saat filter berubah
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filterStatus, searchQuery]);
+
   // --- HELPERS ---
   const capitalizeFirst = (str) => {
     if (!str) return '-';
@@ -95,6 +104,20 @@ const LeadDistributionPage = () => {
     
     return matchesSearch && matchesStatus;
   });
+
+  // Pagination Logic
+  const totalPages = Math.ceil(filteredLeads.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = startIndex + itemsPerPage;
+  const paginatedLeads = filteredLeads.slice(startIndex, endIndex);
+
+  const handlePrevPage = () => {
+    if (currentPage > 1) setCurrentPage(prev => prev - 1);
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) setCurrentPage(prev => prev + 1);
+  };
 
   const handleSelectAll = () => {
     if (selectedLeads.length === filteredLeads.length) {
@@ -157,6 +180,7 @@ const LeadDistributionPage = () => {
     }
   };
 
+  // --- Logic Distribusi Otomatis dengan Modal ---
   const openAutoDistributeModal = () => {
     const unassignedCount = leads.filter(l => !l.assigned_to).length;
 
@@ -298,100 +322,148 @@ const LeadDistributionPage = () => {
 
         {/* Table */}
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden transition-colors">
-          {isLoading ? (
+           {isLoading ? (
               <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
-          ) : (
+           ) : (
               <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                      <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
-                          <tr>
-                              <th className="px-6 py-4 w-12">
-                                  <button onClick={handleSelectAll} className="flex items-center text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400">
-                                      {selectedLeads.length === filteredLeads.length && filteredLeads.length > 0 ? <CheckSquare className="w-5 h-5 text-blue-600" /> : <Square className="w-5 h-5" />}
+                <table className="w-full text-left border-collapse">
+                   <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700">
+                      <tr>
+                          <th className="px-6 py-4 w-12">
+                              <button onClick={handleSelectAll} className="flex items-center text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400">
+                                  {selectedLeads.length > 0 && selectedLeads.length === filteredLeads.length ? <CheckSquare className="w-5 h-5 text-blue-600" /> : <Square className="w-5 h-5" />}
+                              </button>
+                          </th>
+                          <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase whitespace-nowrap">Nama Nasabah</th>
+                          <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase whitespace-nowrap">Pekerjaan</th>
+                          <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase whitespace-nowrap">Domisili</th>
+                          <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase whitespace-nowrap">Prioritas</th>
+                          <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase whitespace-nowrap">Assigned To</th>
+                      </tr>
+                   </thead>
+                   <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                      {paginatedLeads.length > 0 ? paginatedLeads.map((lead) => {
+                          const priorityLower = (lead.prioritas || '').toLowerCase();
+                          return (
+                          <tr key={lead.id} className={`hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${selectedLeads.includes(lead.id) ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}>
+                              <td className="px-6 py-4">
+                                  <button onClick={() => handleSelectOne(lead.id)} className="flex items-center text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400">
+                                      {selectedLeads.includes(lead.id) ? <CheckSquare className="w-5 h-5 text-blue-600" /> : <Square className="w-5 h-5" />}
                                   </button>
-                              </th>
-                              <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Nama Nasabah</th>
-                              <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Pekerjaan</th>
-                              <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Domisili</th>
-                              <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Prioritas</th>
-                              <th className="px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase">Assigned To</th>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                  <p className="font-semibold text-slate-900 dark:text-white">{lead.nama}</p>
+                                  <p className="text-xs text-slate-500 dark:text-slate-400">{lead.telepon}</p>
+                              </td>
+                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">{lead.pekerjaan}</td>
+                              <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400 whitespace-nowrap">{lead.domisili}</td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                  <span className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold border ${
+                                      priorityLower === 'high' ? 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800' :
+                                      priorityLower === 'medium' ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' :
+                                      'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'
+                                  }`}>
+                                      {capitalizeFirst(lead.prioritas)}
+                                  </span>
+                              </td>
+                              <td className="px-6 py-4 text-sm whitespace-nowrap">
+                                  {lead.sales_name && lead.sales_name !== 'Belum Ditugaskan' ? (
+                                      <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full w-fit">
+                                          <Users className="w-3 h-3" />
+                                          <span className="font-medium text-xs">{lead.sales_name}</span>
+                                      </div>
+                                  ) : (
+                                      <span className="text-slate-400 dark:text-slate-500 text-xs italic">Belum ada</span>
+                                  )}
+                              </td>
                           </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                          {filteredLeads.length > 0 ? filteredLeads.map((lead) => {
-                              const priorityLower = (lead.prioritas || '').toLowerCase();
-                              return (
-                              <tr key={lead.id} className={`hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${selectedLeads.includes(lead.id) ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}>
-                                  <td className="px-6 py-4">
-                                      <button onClick={() => handleSelectOne(lead.id)} className="flex items-center text-slate-400 dark:text-slate-500 hover:text-blue-600 dark:hover:text-blue-400">
-                                          {selectedLeads.includes(lead.id) ? <CheckSquare className="w-5 h-5 text-blue-600" /> : <Square className="w-5 h-5" />}
-                                      </button>
-                                  </td>
-                                  <td className="px-6 py-4">
-                                      <p className="font-semibold text-slate-900 dark:text-slate-100">{lead.nama}</p>
-                                      <p className="text-xs text-slate-500 dark:text-slate-400">{lead.telepon}</p>
-                                  </td>
-                                  <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{lead.pekerjaan}</td>
-                                  <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-400">{lead.domisili}</td>
-                                  <td className="px-6 py-4">
-                                      <span className={`inline-flex px-2 py-1 rounded-full text-xs font-semibold border ${
-                                          priorityLower === 'high' ? 'bg-rose-100 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800' :
-                                          priorityLower === 'medium' ? 'bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800' :
-                                          'bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800'
-                                      }`}>
-                                          {capitalizeFirst(lead.prioritas)}
-                                      </span>
-                                  </td>
-                                  <td className="px-6 py-4 text-sm">
-                                      {lead.sales_name && lead.sales_name !== 'Belum Ditugaskan' ? (
-                                          <div className="flex items-center gap-2 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-900/30 px-3 py-1 rounded-full w-fit">
-                                              <Users className="w-3 h-3" />
-                                              <span className="font-medium text-xs">{lead.sales_name}</span>
-                                          </div>
-                                      ) : (
-                                          <span className="text-slate-400 dark:text-slate-500 text-xs italic">Belum ada</span>
-                                      )}
-                                  </td>
-                              </tr>
-                          )}) : (
-                              <tr>
-                                  <td colSpan="6" className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
-                                      Tidak ada data leads yang sesuai filter.
-                                  </td>
-                              </tr>
-                          )}
-                      </tbody>
-                  </table>
+                      )}) : (
+                          <tr>
+                              <td colSpan="6" className="px-6 py-12 text-center text-slate-500 dark:text-slate-400">
+                                  Tidak ada data leads yang sesuai filter.
+                              </td>
+                          </tr>
+                      )}
+                   </tbody>
+                </table>
               </div>
-          )}
+           )}
         </div>
 
-        <Toast 
-          isVisible={showToast} 
-          message={toastMsg} 
-          onClose={() => setShowToast(false)} 
-        />
+        {/* Pagination Controls */}
+        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-between rounded-b-xl mt-[-1px] relative z-10">
+          <div className="text-sm text-slate-500 dark:text-slate-400">
+              Menampilkan <span className="font-medium text-slate-900 dark:text-white">{Math.min(startIndex + 1, filteredLeads.length)} - {Math.min(endIndex, filteredLeads.length)}</span> dari <span className="font-medium text-slate-900 dark:text-white">{filteredLeads.length}</span> data
+          </div>
+          
+          <div className="flex items-center gap-2">
+              <button
+                  onClick={handlePrevPage}
+                  disabled={currentPage === 1 || isLoading}
+                  className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                  <ChevronLeft className="w-4 h-4" />
+              </button>
+              
+              {/* Simple Page Indicator */}
+              <div className="hidden sm:flex gap-1">
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                      let pageNum = i + 1;
+                      if (totalPages > 5 && currentPage > 3) pageNum = currentPage - 2 + i;
+                      if (pageNum > totalPages) return null;
+                      
+                      return (
+                          <button
+                              key={pageNum}
+                              onClick={() => setCurrentPage(pageNum)}
+                              className={`w-8 h-8 text-xs font-medium rounded-lg border transition-colors ${
+                                  currentPage === pageNum
+                                      ? 'bg-blue-600 text-white border-blue-600'
+                                      : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-600'
+                              }`}
+                          >
+                              {pageNum}
+                          </button>
+                      );
+                  })}
+              </div>
 
-        {/* Modal Import */}
-        <ImportLeadsModal 
-          isOpen={isImportModalOpen}
-          onClose={() => setIsImportModalOpen(false)}
-          onSaveSuccess={handleImportSuccess}
-        />
-        
-        {/* Modal Konfirmasi Universal */}
-        <ConfirmationModal
-          isOpen={confirmModal.isOpen}
-          onClose={closeConfirmModal}
-          onConfirm={confirmModal.action}
-          title={confirmModal.title}
-          message={confirmModal.message}
-          type={confirmModal.type}
-          confirmLabel={confirmModal.confirmLabel}
-          isLoading={confirmModal.isLoading}
-        />
-      </div>
+              <button
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages || isLoading}
+                  className="p-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                  <ChevronRight className="w-4 h-4" />
+              </button>
+          </div>
+        </div>
+
+      <Toast 
+        isVisible={showToast} 
+        message={toastMsg} 
+        onClose={() => setShowToast(false)} 
+      />
+
+      <ImportLeadsModal 
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSaveSuccess={handleImportSuccess}
+      />
+      
+      {/* Modal Konfirmasi Universal */}
+      <ConfirmationModal
+        isOpen={confirmModal.isOpen}
+        onClose={closeConfirmModal}
+        onConfirm={confirmModal.action}
+        title={confirmModal.title}
+        message={confirmModal.message}
+        type={confirmModal.type}
+        confirmLabel={confirmModal.confirmLabel}
+        isLoading={confirmModal.isLoading}
+      />
+
     </div>
+   </div>
   );
 };
 

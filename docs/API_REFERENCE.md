@@ -1,6 +1,6 @@
 # API Reference 📚
 
-Base URL: `https://api.bankmarketing.com` (production) or `http://localhost:3000` (development)
+Base URL: `https://api.bankmarketing.com` (production) or `http://localhost:5000` (development)
 
 ## Authentication
 
