@@ -192,7 +192,9 @@ const AdminLayout = () => {
             <div className="w-6" />
         </header>
 
-        <main ref={mainContentRef} className="flex-1 overflow-auto p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+        <main
+        ref={mainContentRef}
+        className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
           <Outlet />
         </main>
       </div>

@@ -2,17 +2,17 @@
 # Python 3.8+ recommended
 
 # Web Framework
-fastapi==0.104.1
-uvicorn==0.24.0
-pydantic==2.5.2
+fastapi
+uvicorn
+pydantic
 
 # Data Processing
-pandas==2.0.3
-numpy==1.24.3
+pandas
+numpy
 
 # Machine Learning
-scikit-learn==1.3.2
-joblib==1.3.2
+scikit-learn
+joblib
 
 # Optional: For development/testing
-python-multipart==0.0.6
+python-multipart
