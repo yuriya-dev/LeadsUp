@@ -104,4 +104,4 @@ const cacheHelper = {
   }
 };
 
-module.exports = cache;
+module.exports = cacheHelper;

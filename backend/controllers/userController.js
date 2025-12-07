@@ -1,5 +1,5 @@
 const supabase = require('../config/supabaseClient');
-const cache = require('../utils/cache');
+const cache = require('../utils/cacheHelper');
 
 const userController = {
   // Ambil semua user

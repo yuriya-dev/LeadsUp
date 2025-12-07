@@ -1,6 +1,6 @@
 const supabase = require('../config/supabaseClient');
 const logActivity = require('../utils/logger');
-const cache = require('../utils/cache');
+const cache = require('../utils/cacheHelper');
 const { 
   predictLead, 
   extractMlFeatures, 

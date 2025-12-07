@@ -1,6 +1,6 @@
 const supabase = require('../config/supabaseClient');
 const logActivity = require('../utils/logger'); // Pastikan path ini benar
-const cache = require('../utils/cache');
+const cache = require('../utils/cacheHelper');
 
 const adminController = {
   // 1. Get Dashboard Stats (Global)
