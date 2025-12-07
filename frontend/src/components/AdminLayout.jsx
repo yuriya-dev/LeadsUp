@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-
 import ConfirmationModal from './modal/ConfirmationModal';
 
 const AdminLayout = () => {
@@ -28,8 +27,6 @@ const AdminLayout = () => {
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   
-  const mainContentRef = useRef(null);
-
   // Data Admin (Dinamis)
   const displayName = user?.user_metadata?.full_name || 'Admin System';
   const displayEmail = user?.email || 'admin@bank.com';
@@ -38,10 +35,9 @@ const AdminLayout = () => {
   const roleLabel = "Administrator";
   const roleBadgeColor = "bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200";
 
+  // Scroll ke atas saat pindah halaman (Native Scroll)
   useEffect(() => {
-    if (mainContentRef.current) {
-      mainContentRef.current.scrollTop = 0;
-    }
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
   const handleLogoutClick = () => setIsLogoutModalOpen(true);
@@ -78,13 +74,13 @@ const AdminLayout = () => {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
+    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
       
       {/* Sidebar */}
-      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 dark:border-r dark:border-slate-700 shadow-xl transform transition-transform duration-300 lg:translate-x-0 overflow-y-auto ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-slate-800 dark:border-r dark:border-slate-700 shadow-xl transform transition-transform duration-300 lg:translate-x-0 flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         
         {/* Logo Dynamic */}
-        <div className="py-4">
+        <div className="py-4 shrink-0">
           <div className="flex items-center justify-center">
             <h1 className="text-2xl sm:text-2xl md:text-4xl font-bold italic mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">LeadsUp</h1>
             <button
@@ -97,12 +93,12 @@ const AdminLayout = () => {
         </div>
 
         {/* Garis Pemisah */}
-        <div className="px-6">
+        <div className="px-6 shrink-0">
           <div className="border-t border-slate-200 dark:border-slate-700"></div>
         </div>
 
         {/* Profile Admin */}
-        <div className="px-6 py-6">
+        <div className="px-6 py-6 shrink-0">
           <div className="flex flex-col items-center text-center">
             <div className="w-24 h-24 rounded-full overflow-hidden mb-4 border-2 border-slate-100 dark:border-slate-600 shadow-sm bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
                {displayAvatar ? (
@@ -123,11 +119,10 @@ const AdminLayout = () => {
           </div>
         </div>
 
-        {/* Navigation */}
-        <nav className="px-3 space-y-6 mb-20">
+        {/* Navigation  */}
+        <nav className="px-3 space-y-6 mb-4 flex-1 overflow-y-auto custom-scrollbar">
           {navigationItems.map((group, idx) => (
             <div key={idx}>
-              {/* Kategori Menu Kecil */}
               <h3 className="px-4 text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-2">
                 {group.category}
               </h3>
@@ -157,8 +152,8 @@ const AdminLayout = () => {
           ))}
         </nav>
 
-        {/* Logout Button */}
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700">
+        {/* Logout Button (Sticky at Bottom) */}
+        <div className="p-4 bg-white dark:bg-slate-800 border-t border-slate-100 dark:border-slate-700 shrink-0">
           <button 
             onClick={handleLogoutClick}
             className="flex items-center justify-center gap-3 w-full px-4 py-3 bg-white dark:bg-slate-700 text-blue-900 dark:text-blue-100 border-2 border-blue-900 dark:border-blue-500 rounded-lg hover:bg-blue-50 dark:hover:bg-slate-600 transition-all duration-200 font-medium"
@@ -170,24 +165,19 @@ const AdminLayout = () => {
       </aside>
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col lg:ml-64 min-w-0 max-w-full overflow-hidden">
+      <div className="flex-1 flex flex-col lg:ml-64 min-w-0 max-w-full">
         {/* Mobile Header */}
         <header className="lg:hidden bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-40 shadow-sm transition-colors duration-300 h-16 flex items-center justify-between px-4">
             <button onClick={() => setSidebarOpen(true)} className="text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white">
               <Menu className="w-6 h-6" />
             </button>
             <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0" style={{ backgroundColor: '#184b86' }}>
-                    <Building2 className="w-4 h-4 text-white" />
-                </div>
-                <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">Admin Panel</h2>
+              <h2 className="text-xl  font-bold italic mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors truncate">LeadsUp</h2>
             </div>
             <div className="w-6" />
         </header>
 
-        <main
-        ref={mainContentRef}
-        className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
+        <main className="flex-1 p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
           <Outlet />
         </main>
       </div>
