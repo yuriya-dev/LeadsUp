@@ -179,8 +179,7 @@ const Layout = () => {
           </button>
           <div className="flex items-center gap-2 min-w-0">
             <div className="h-8 w-8 flex items-center justify-center shrink-0">
-                 {/* Logo Kecil untuk Mobile Header */}
-                 <img src={darkMode ? logoDark : logoLight} alt="Logo" className="h-full w-full object-contain" />
+              <h1 className="text-2xl sm:text-2xl md:text-4xl font-bold italic mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">LeadsUp</h1>
             </div>
             <h2 className="text-sm sm:text-base font-bold text-slate-800 dark:text-white truncate">Bank Portal</h2>
           </div>
