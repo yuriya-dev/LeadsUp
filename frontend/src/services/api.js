@@ -2,7 +2,7 @@ import axios from 'axios';
 import supabase from '../config/supabase';
 
 // Ganti URL ini sesuai dengan URL server backend Anda
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'https://a25-cs075-predictive-lead-scoring-portal.onrender.com/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
