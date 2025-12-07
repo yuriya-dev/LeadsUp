@@ -7,8 +7,10 @@ import Toast from '../../components/Toast';
 import AddUserModal from '../../components/modal/AddUserModal';
 import EditUserModal from '../../components/modal/EditUserModal';
 import ConfirmationModal from '../../components/modal/ConfirmationModal';
+import { useAuth } from '../../context/AuthContext'; // Import AuthContext
 
 const UserManagementPage = () => {
+  const { user: currentUser } = useAuth();
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -59,6 +61,11 @@ const UserManagementPage = () => {
   };
 
   const handleDeleteClick = (id) => {
+    if (currentUser && currentUser.id === id) {
+      alert("Anda tidak dapat menghapus akun Anda sendiri.");
+      return;
+    }
+
     setDeleteModal({
       isOpen: true,
       userId: id,
@@ -109,9 +116,8 @@ const UserManagementPage = () => {
       </Helmet>
       
       <div className="responsive-container p-3 sm:p-6 max-w-7xl mx-auto">
-        {/* Header Section */}
-        <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700 gap-4">
-          <div>
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4">
+          <div className="mb-4 sm:mb-8 pb-3 sm:pb-4 border-b border-slate-200 dark:border-slate-700">
             <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">Data Sales Team</h1>
             <p className="text-slate-500 dark:text-slate-400 mt-1">Kelola akses dan anggota tim sales</p>
           </div>
@@ -124,7 +130,6 @@ const UserManagementPage = () => {
           </button>
         </div>
 
-        {/* Search & Filter */}
         <div className="bg-white dark:bg-slate-800 p-4 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm mb-6 flex flex-col sm:flex-row gap-4 transition-colors">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
@@ -141,7 +146,6 @@ const UserManagementPage = () => {
           </div>
         </div>
 
-        {/* Table */}
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm overflow-hidden transition-colors">
           {isLoading ? (
             <div className="p-12 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-blue-600"/></div>
@@ -157,7 +161,10 @@ const UserManagementPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
-                  {filteredUsers.map((user) => (
+                  {filteredUsers.map((user) => {
+                    const isSelf = currentUser && currentUser.id === user.id;
+
+                    return (
                     <tr key={user.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
@@ -169,7 +176,9 @@ const UserManagementPage = () => {
                             )}
                           </div>
                           <div>
-                            <p className="font-medium text-slate-900 dark:text-white">{user.name || 'Tanpa Nama'}</p>
+                            <p className="font-medium text-slate-900 dark:text-white">
+                              {user.name || 'Tanpa Nama'} {isSelf && <span className="text-xs text-blue-500 dark:text-blue-400 ml-1">(Anda)</span>}
+                            </p>
                             <div className="flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                               <Mail className="w-3 h-3" /> {user.email}
                             </div>
@@ -198,26 +207,48 @@ const UserManagementPage = () => {
                             <Edit2 className="w-4 h-4" />
                           </button>
                           
+                          {/* Disable delete button if it's the current user */}
                           <button 
                             onClick={() => handleDeleteClick(user.id)}
-                            className="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 dark:hover:text-red-400 rounded-lg transition-colors"
-                            title="Hapus User"
+                            disabled={isSelf}
+                            className={`p-2 rounded-lg transition-colors ${
+                                isSelf 
+                                ? 'text-slate-300 dark:text-slate-600 cursor-not-allowed' 
+                                : 'text-slate-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 dark:hover:text-red-400'
+                            }`}
+                            title={isSelf ? "Anda tidak dapat menghapus akun sendiri" : "Hapus User"}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  )})}
                 </tbody>
               </table>
             </div>
           )}
         </div>
 
-        <Toast isVisible={showToast} message={toastMsg} onClose={() => setShowToast(false)} />
-        <AddUserModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onSaveSuccess={handleUserCreated} />
-        <EditUserModal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} user={selectedUser} onSaveSuccess={handleUserUpdated} />
+        <Toast 
+          isVisible={showToast} 
+          message={toastMsg} 
+          onClose={() => setShowToast(false)} 
+        />
+
+        <AddUserModal 
+          isOpen={isAddModalOpen} 
+          onClose={() => setIsAddModalOpen(false)}
+          onSaveSuccess={handleUserCreated}
+        />
+
+        {/* Modal Edit */}
+        <EditUserModal 
+          isOpen={isEditModalOpen}
+          onClose={() => setIsEditModalOpen(false)}
+          user={selectedUser}
+          onSaveSuccess={handleUserUpdated}
+        />
         
         <ConfirmationModal
           isOpen={deleteModal.isOpen}

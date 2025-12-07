@@ -17,9 +17,6 @@ import { useTheme } from '../context/ThemeContext';
 
 import ConfirmationModal from './modal/ConfirmationModal'; 
 
-import logoLight from '../assets/logo-light.png';
-import logoDark from '../assets/logo-dark.png';
-
 const Layout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
@@ -87,11 +84,7 @@ const Layout = () => {
         {/* Logo Dynamic */}
         <div className="py-4">
           <div className="flex items-center justify-center">
-            <img 
-              src={darkMode ? logoDark : logoLight} 
-              alt="Bank Portal Logo" 
-              className="h-12 w-auto object-contain"
-            />
+            <h1 className="text-2xl sm:text-2xl md:text-4xl font-bold italic mb-2 text-center sm:text-left text-[#184b86] dark:text-white transition-colors">LeadsUp</h1>
             <button
               onClick={() => setSidebarOpen(false)}
               className="lg:hidden absolute right-4 top-4 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white transition-colors"

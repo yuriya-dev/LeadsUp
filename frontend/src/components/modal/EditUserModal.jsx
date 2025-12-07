@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Loader2, User, Mail, Lock, Shield, Image as ImageIcon, UploadCloud } from 'lucide-react';
+import { X, Loader2, User, Mail, Lock, Shield, Image as ImageIcon, UploadCloud, Trash2 } from 'lucide-react';
 import userService from '../../services/userService';
 import supabase from '../../config/supabase'; 
 
@@ -64,6 +64,12 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
     }
   };
 
+  const handleRemovePhoto = () => {
+    setAvatarFile(null);
+    setPreviewUrl('');
+    setFormData({ ...formData, avatar_url: '' });
+  };
+
   const uploadAvatarToSupabase = async (file) => {
       const fileExt = file.name.split('.').pop();
       const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
@@ -81,9 +87,14 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
 
     try {
       let finalAvatarUrl = formData.avatar_url;
+      
       if (avatarFile) {
           finalAvatarUrl = await uploadAvatarToSupabase(avatarFile);
       }
+      else if (!previewUrl) {
+          finalAvatarUrl = null;
+      }
+
       const updatedData = { ...formData, avatar_url: finalAvatarUrl };
       await userService.updateUser(user.id, updatedData);
       onSaveSuccess(); 
@@ -133,23 +144,37 @@ const EditUserModal = ({ isOpen, onClose, user, onSaveSuccess, isSelfEdit = fals
                     </div>
                 )}
                 
-                {/* Overlay saat hover */}
-                <label htmlFor="avatar-upload" className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
+                {/* Overlay saat hover (untuk ganti) */}
+                <label htmlFor="avatar-upload" className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer z-10">
                     <UploadCloud className="w-8 h-8 text-white" />
                 </label>
              </div>
              
-             <input 
-                id="avatar-upload" 
-                type="file" 
-                accept="image/*" 
-                onChange={handleFileChange} 
-                className="hidden" 
-             />
-             
-             <label htmlFor="avatar-upload" className="text-sm text-blue-600 dark:text-blue-400 font-medium cursor-pointer hover:text-blue-700 dark:hover:text-blue-300">
-                {avatarFile ? 'Ganti Foto' : 'Upload Foto Baru'}
-             </label>
+             <div className="flex items-center gap-3">
+                 <input 
+                    id="avatar-upload" 
+                    type="file" 
+                    accept="image/*" 
+                    onChange={handleFileChange} 
+                    className="hidden" 
+                 />
+                 
+                 <label htmlFor="avatar-upload" className="text-sm text-blue-600 dark:text-blue-400 font-medium cursor-pointer hover:text-blue-700 dark:hover:text-blue-300">
+                    {avatarFile || previewUrl ? 'Ganti Foto' : 'Upload Foto Baru'}
+                 </label>
+
+                 {/* [BARU] Tombol Hapus Foto */}
+                 {(previewUrl || avatarFile) && (
+                    <button 
+                        type="button" 
+                        onClick={handleRemovePhoto}
+                        className="text-slate-400 hover:text-red-500 dark:hover:text-red-400 p-1 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                        title="Hapus Foto"
+                    >
+                        <Trash2 className="w-4 h-4" />
+                    </button>
+                 )}
+             </div>
              <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">Max 2MB (JPG, PNG)</p>
           </div>
 
