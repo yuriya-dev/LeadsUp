@@ -1,20 +1,11 @@
 const supabase = require('../config/supabaseClient');
 const logActivity = require('../utils/logger'); // Pastikan path ini benar
-const cache = require('../utils/cacheHelper');
+const cache = require('../utils/cache');
 
 const adminController = {
   // 1. Get Dashboard Stats (Global)
   getDashboardStats: async (req, res) => {
-    const cacheKey = 'admin:dashboard:stats';
-
     try {
-      // Cek cache terlebih dahulu
-      const cachedData = await cache.get(cacheKey);
-      if (cachedData) {
-        return res.json(cachedData);
-      }
-
-      // Hitung Total Sales Agent
       const { count: salesCount, error: userError } = await supabase
         .from('users')
         .select('*', { count: 'exact', head: true })
@@ -22,7 +13,6 @@ const adminController = {
 
       if (userError) throw userError;
 
-      // Ambil Semua Leads (Aktif) untuk Agregasi
       const { data: leads, error: leadError } = await supabase
         .from('leads')
         .select('id, status_kontak, ketertarikan, created_at, is_archived')
@@ -31,15 +21,17 @@ const adminController = {
       if (leadError) throw leadError;
 
       const totalLeads = leads.length;
+      
+      // Logika: Contacted = status 'contacted' OR 'follow-up'
       const contacted = leads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
+      
       const interested = leads.filter(l => l.ketertarikan === 'tertarik').length;
       
-      // Konversi Rate Global (Tertarik / Total Leads)
-      const conversionRate = totalLeads > 0 
-        ? ((interested / totalLeads) * 100).toFixed(1) 
+      // Logika: Conversion Rate = (Tertarik / Dihubungi)
+      const conversionRate = contacted > 0 
+        ? ((interested / contacted) * 100).toFixed(1) 
         : 0;
 
-      // Leads Baru Bulan Ini
       const currentMonth = new Date().getMonth();
       const currentYear = new Date().getFullYear();
       const newLeadsThisMonth = leads.filter(l => {
@@ -47,18 +39,13 @@ const adminController = {
         return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
       }).length;
 
-      const stats = {
+      res.json({
         totalSales: salesCount || 0,
         totalLeads,
-        contactedLeads: interested, // Jumlah yang tertarik/closed
+        contactedLeads: interested, 
         conversionRate,
         newLeadsThisMonth
-      };
-
-      // Simpan ke cache (TTL 10 menit)
-      await cache.set(cacheKey, stats, 600);
-
-      res.json(stats);
+      });
 
     } catch (error) {
       console.error("Admin Stats Error:", error.message);
@@ -68,16 +55,7 @@ const adminController = {
 
   // 2. Get Team Performance (Leaderboard)
   getTeamPerformance: async (req, res) => {
-    const cacheKey = 'admin:team:performance';
-
     try {
-        // Cek cache terlebih dahulu
-        const cachedData = await cache.get(cacheKey);
-        if (cachedData) {
-          return res.json(cachedData);
-        }
-
-        // Ambil Sales
         const { data: sales, error: salesError } = await supabase
             .from('users')
             .select('id, name, email')
@@ -85,7 +63,6 @@ const adminController = {
         
         if (salesError) throw salesError;
 
-        // Ambil Leads yang sudah di-assign
         const { data: leads, error: leadsError } = await supabase
             .from('leads')
             .select('id, assigned_to, status_kontak, ketertarikan, saldo')
@@ -93,11 +70,12 @@ const adminController = {
 
         if (leadsError) throw leadsError;
 
-        // Hitung metrik per sales
         const performanceData = sales.map(user => {
             const userLeads = leads.filter(l => l.assigned_to === user.id);
             
             const totalAssigned = userLeads.length;
+            
+            // Hitung Contacted
             const totalContacted = userLeads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
             const totalConverted = userLeads.filter(l => l.ketertarikan === 'tertarik').length;
             
@@ -105,9 +83,9 @@ const adminController = {
                 .filter(l => l.ketertarikan === 'tertarik')
                 .reduce((sum, l) => sum + (l.saldo || 0), 0);
 
-            // Conversion Rate: (Tertarik / Assigned) * 100
-            const conversionRate = totalAssigned > 0 
-                ? ((totalConverted / totalAssigned) * 100).toFixed(0) 
+            // Conversion Rate = Converted / Contacted
+            const conversionRate = totalContacted > 0 
+                ? ((totalConverted / totalContacted) * 100).toFixed(0) 
                 : 0;
 
             return {
@@ -122,11 +100,7 @@ const adminController = {
             };
         });
 
-        // Urutkan berdasarkan revenue tertinggi
         performanceData.sort((a, b) => b.potential_revenue - a.potential_revenue);
-
-        // Simpan ke cache (TTL 10 menit)
-        await cache.set(cacheKey, performanceData, 600);
 
         res.json(performanceData);
     } catch (error) {
