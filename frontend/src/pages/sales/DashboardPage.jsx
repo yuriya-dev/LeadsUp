@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Phone, TrendingUp, Users, Clock, Target, Loader2, Megaphone, Bell, Info } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
+import { useNavigate } from 'react-router-dom';
 
 import leadService from '../../services/leadService';
 import NasabahList from '../../components/NasabahList';
@@ -9,6 +10,7 @@ import ActionModal from '../../components/modal/ActionModal';
 import KPICard from '../../components/analytics/KPICard';
 
 const DashboardPage = () => {
+  const navigate = useNavigate();
   const [leadsData, setLeadsData] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,7 +24,6 @@ const DashboardPage = () => {
           leadService.getAllLeads(),
           leadService.getAnnouncements()
       ]);
-
       setLeadsData(Array.isArray(leads) ? leads : []);
       setAnnouncements(Array.isArray(announ) ? announ : []);
     } catch (error) {
@@ -37,48 +38,58 @@ const DashboardPage = () => {
     fetchAllData();
   }, []);
 
-  // --- Helper Format Waktu ---
   const formatTime = (dateString) => {
     const date = new Date(dateString);
     const now = new Date();
     const diffInHours = Math.floor((now - date) / (1000 * 60 * 60));
-    
     if (diffInHours < 1) return 'Baru saja';
     if (diffInHours < 24) return `${diffInHours} jam lalu`;
     return `${Math.floor(diffInHours / 24)} hari lalu`;
   };
 
-  // --- Perhitungan KPI ---
-  const safeLeads = Array.isArray(leadsData) ? leadsData : [];
-  const activeLeads = safeLeads.filter(n => n && !n.isArchived);
-  
-  const totalLeads = activeLeads.length;
-  const contacted = activeLeads.filter(n => (n.status_kontak || '').toLowerCase() === 'contacted').length;
-  const followUp = activeLeads.filter(n => (n.status_kontak || '').toLowerCase() === 'follow-up').length;
-  const conversionRate = totalLeads > 0 ? ((contacted / totalLeads) * 100).toFixed(1) : '0.0';
-  const highPriority = activeLeads.filter(n => (n.prioritas || '').toLowerCase() === 'high').length;
+  // --- KPI Calculation (Memoized) ---
+  const { kpis, recentContactedLeads } = useMemo(() => {
+    const safeLeads = Array.isArray(leadsData) ? leadsData : [];
+    const activeLeads = safeLeads.filter(n => n && !n.isArchived);
+    
+    const totalLeads = activeLeads.length;
+    const highPriority = activeLeads.filter(n => (n.prioritas || '').toLowerCase() === 'high').length;
 
-  // --- FILTER & SORTING ---
-  const contactedLeads = activeLeads.filter(n => {
-    const status = (n.status_kontak || '').toLowerCase();
-    return status === 'contacted' || status === 'follow-up';
-  });
+    // Hitung Contacted (Contacted + Follow-up)
+    const contactedLeadsList = activeLeads.filter(n => {
+        const status = (n.status_kontak || '').toLowerCase();
+        return status === 'contacted' || status === 'follow-up';
+    });
+    
+    const contactedCount = contactedLeadsList.length;
+    const followUpCount = activeLeads.filter(n => (n.status_kontak || '').toLowerCase() === 'follow-up').length;
+    
+    // Hitung Interested
+    const interestedCount = activeLeads.filter(n => (n.ketertarikan || '').toLowerCase() === 'tertarik').length;
 
-  contactedLeads.sort((a, b) => {
-    const dateA = new Date(a.updated_at || a.created_at);
-    const dateB = new Date(b.updated_at || b.created_at);
-    return dateB - dateA; 
-  });
+    // [LOGIC UPDATE] Conversion Rate = (Tertarik / Dihubungi)
+    const conversionRate = contactedCount > 0 
+        ? ((interestedCount / contactedCount) * 100).toFixed(1) 
+        : '0.0';
 
-  const recentContactedLeads = contactedLeads.slice(0, 5);
+    // Sorting untuk list
+    contactedLeadsList.sort((a, b) => {
+        const dateA = new Date(a.updated_at || a.created_at);
+        const dateB = new Date(b.updated_at || b.created_at);
+        return dateB - dateA; 
+    });
 
-  const kpis = [
-    { label: 'Total Leads', value: totalLeads, icon: Users, colorClass: 'from-blue-500 to-blue-600' },
-    { label: 'Sudah Dihubungi', value: contacted, icon: Phone, colorClass: 'from-emerald-500 to-emerald-600' },
-    { label: 'Follow Up Pending', value: followUp, icon: Clock, colorClass: 'from-amber-500 to-amber-600' },
-    { label: 'Conversion Rate', value: `${conversionRate}%`, icon: TrendingUp, colorClass: 'from-purple-500 to-purple-600' },
-    { label: 'Prioritas Tinggi', value: highPriority, icon: Target, colorClass: 'from-rose-500 to-rose-600' }
-  ];
+    return {
+        recentContactedLeads: contactedLeadsList.slice(0, 5),
+        kpis: [
+            { label: 'Total Leads', value: totalLeads, icon: Users, colorClass: 'from-blue-500 to-blue-600' },
+            { label: 'Sudah Dihubungi', value: contactedCount, icon: Phone, colorClass: 'from-emerald-500 to-emerald-600' },
+            { label: 'Follow Up Pending', value: followUpCount, icon: Clock, colorClass: 'from-amber-500 to-amber-600' },
+            { label: 'Conversion Rate', value: `${conversionRate}%`, icon: TrendingUp, colorClass: 'from-purple-500 to-purple-600' },
+            { label: 'Prioritas Tinggi', value: highPriority, icon: Target, colorClass: 'from-rose-500 to-rose-600' }
+        ]
+    };
+  }, [leadsData]);
 
   if (isLoading) {
     return (

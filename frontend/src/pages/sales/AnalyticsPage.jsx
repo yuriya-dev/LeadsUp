@@ -28,7 +28,15 @@ const AnalyticsPage = () => {
     const currentMonthIdx = new Date().getMonth();
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     
-    const monthlyStats = months.map(m => ({ month: m, amount: 0, contacted: 0, total: 0 }));
+    // Struktur data bulanan
+    const monthlyStats = months.map(m => ({ 
+        month: m, 
+        amount: 0, 
+        contacted: 0, 
+        interested: 0, 
+        total: 0 
+    }));
+    
     const professionStats = {};
     const interestStats = { 'Tertarik': 0, 'Tidak Tertarik': 0, 'Belum Ada Respon': 0 };
 
@@ -39,15 +47,20 @@ const AnalyticsPage = () => {
       const date = new Date(lead.created_at);
       const monthIdx = date.getMonth();
       const year = date.getFullYear();
+      
+      const status = (lead.status_kontak || '').toLowerCase();
+      const interest = (lead.ketertarikan || '').toLowerCase();
+      
+      const isContacted = status === 'contacted' || status === 'follow-up';
+      const isInterested = interest === 'tertarik';
 
       if (year === currentYear) {
         monthlyStats[monthIdx].amount += 1; 
         monthlyStats[monthIdx].total += 1;
         
-        const status = (lead.status_kontak || '').toLowerCase();
-        if (status === 'contacted' || status === 'follow-up') {
-          monthlyStats[monthIdx].contacted += 1;
-        }
+        // Hitung yang sudah dihubungi & tertarik per bulan
+        if (isContacted) monthlyStats[monthIdx].contacted += 1;
+        if (isInterested) monthlyStats[monthIdx].interested += 1;
 
         if (monthIdx === currentMonthIdx) newLeadsThisMonth++;
         if (monthIdx === currentMonthIdx - 1) newLeadsLastMonth++;
@@ -56,15 +69,17 @@ const AnalyticsPage = () => {
       const job = lead.pekerjaan || 'Lainnya';
       professionStats[job] = (professionStats[job] || 0) + 1;
 
-      const interest = (lead.ketertarikan || '').toLowerCase();
-      if (interest === 'tertarik') interestStats['Tertarik']++;
+      if (isInterested) interestStats['Tertarik']++;
       else if (interest === 'tidak-tertarik') interestStats['Tidak Tertarik']++;
       else interestStats['Belum Ada Respon']++;
     });
 
+    // Conversion Rate = (Tertarik / Dihubungi) * 100
     const conversionChartData = monthlyStats.map(item => ({
       month: item.month,
-      rate: item.total > 0 ? parseFloat(((item.contacted / item.total) * 100).toFixed(1)) : 0
+      rate: item.contacted > 0 
+        ? parseFloat(((item.interested / item.contacted) * 100).toFixed(1)) 
+        : 0
     }));
 
     const professionChartData = Object.entries(professionStats)
@@ -129,7 +144,7 @@ const AnalyticsPage = () => {
 
   if (isLoading) {
     return (
-      // [UPDATE] Background dark mode untuk loading screen
+      // Background dark mode untuk loading screen
       <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900">
         <Loader2 className="w-10 h-10 animate-spin text-blue-600" />
       </div>
@@ -167,7 +182,7 @@ const AnalyticsPage = () => {
           <ConversionRateChart data={analytics.conversionChartData} />
           <ProfessionChart data={analytics.professionChartData} />
           
-          {/* [UPDATE] Background card dan border untuk dark mode */}
+          {/* Background card dan border untuk dark mode */}
           <div className="bg-white dark:bg-slate-800 p-4 sm:p-6 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 transition-colors">
              <h2 className="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-3 sm:mb-4">Distribusi Ketertarikan</h2>
              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-3 sm:mb-4">Berdasarkan status ketertarikan leads</p>
