@@ -8,8 +8,9 @@ const adminService = {
   },
   
   // Performa Tim Sales
-  getTeamPerformance: async () => {
-    const response = await api.get('/admin/performance');
+  getTeamPerformance: async (month, year) => {
+    const query = (month && year) ? `?month=${month}&year=${year}` : '';
+    const response = await api.get(`/admin/performance${query}`);
     return response.data;
   },
 

@@ -56,6 +56,8 @@ const adminController = {
   // 2. Get Team Performance (Leaderboard)
   getTeamPerformance: async (req, res) => {
     try {
+        const { month, year } = req.query; // Ambil parameter filter
+
         const { data: sales, error: salesError } = await supabase
             .from('users')
             .select('id, name, email')
@@ -63,10 +65,27 @@ const adminController = {
         
         if (salesError) throw salesError;
 
-        const { data: leads, error: leadsError } = await supabase
+        // Query Leads dasar
+        let leadsQuery = supabase
             .from('leads')
-            .select('id, assigned_to, status_kontak, ketertarikan, saldo')
+            .select('id, assigned_to, status_kontak, ketertarikan, saldo, created_at')
             .not('assigned_to', 'is', null);
+
+        // Terapkan Filter Tanggal jika parameter ada
+        if (month && year) {
+            // Javascript month 0-11, tapi input user biasanya 1-12.
+            // Asumsi input dari frontend adalah 1-12.
+            const startDate = new Date(year, month - 1, 1).toISOString();
+            
+            // Akhir bulan (tanggal 0 bulan berikutnya = hari terakhir bulan ini)
+            const endDate = new Date(year, month, 0, 23, 59, 59, 999).toISOString();
+
+            leadsQuery = leadsQuery
+                .gte('created_at', startDate)
+                .lte('created_at', endDate);
+        }
+
+        const { data: leads, error: leadsError } = await leadsQuery;
 
         if (leadsError) throw leadsError;
 
@@ -74,8 +93,6 @@ const adminController = {
             const userLeads = leads.filter(l => l.assigned_to === user.id);
             
             const totalAssigned = userLeads.length;
-            
-            // Hitung Contacted
             const totalContacted = userLeads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
             const totalConverted = userLeads.filter(l => l.ketertarikan === 'tertarik').length;
             
@@ -83,7 +100,6 @@ const adminController = {
                 .filter(l => l.ketertarikan === 'tertarik')
                 .reduce((sum, l) => sum + (l.saldo || 0), 0);
 
-            // Conversion Rate = Converted / Contacted
             const conversionRate = totalContacted > 0 
                 ? ((totalConverted / totalContacted) * 100).toFixed(0) 
                 : 0;
@@ -100,6 +116,7 @@ const adminController = {
             };
         });
 
+        // Urutkan berdasarkan Revenue
         performanceData.sort((a, b) => b.potential_revenue - a.potential_revenue);
 
         res.json(performanceData);
