@@ -15,12 +15,14 @@ import {
   MessageCircle
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import ConfirmationModal from './modal/ConfirmationModal';
 
 const AdminLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const location = useLocation();
   const { logout, user } = useAuth();
+  const { darkMode } = useTheme();
   
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -175,7 +177,7 @@ const AdminLayout = () => {
             <div className="w-6" />
         </header>
 
-        <main className="flex-1 p-4 sm:p-8 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+        <main className="flex-1 overflow-auto bg-slate-50 dark:bg-slate-900 transition-colors duration-300 max-w-full">
           <Outlet />
         </main>
       </div>

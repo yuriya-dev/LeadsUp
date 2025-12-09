@@ -89,7 +89,7 @@ const AdminPerformancePage = () => {
         {/* Header */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 pb-4 border-b border-slate-200 dark:border-slate-700 gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-1 text-slate-800 dark:text-white transition-colors">Performa Tim</h1>
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-bold mb-1 text-[#184b86] dark:text-white transition-colors">Performa Tim</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">Analisis kinerja dan pencapaian target sales agent</p>
           </div>
           
