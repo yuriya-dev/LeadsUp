@@ -15,7 +15,6 @@ const PORT = process.env.PORT || 5000;
 
 const allowedOrigins = [
   'https://a25-cs-075-predictive-lead-scoring.vercel.app', // Domain Vercel Utama
-  'https://a25-cs-075-predictive-lead-scoring-portal-for-bankin.vercel.app' // Domain Alternatif
 ];
 
 app.use(cors({
