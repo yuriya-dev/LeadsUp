@@ -169,9 +169,6 @@ export const RejectionChart = ({ data }) => {
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-4 sm:p-6 transition-colors">
-      <h3 className="text-base sm:text-lg font-bold text-slate-800 dark:text-white mb-4">
-        Distribusi Ketertarikan
-      </h3>
       <ResponsiveContainer width="100%" height={250}>
         <PieChart>
           <Pie
