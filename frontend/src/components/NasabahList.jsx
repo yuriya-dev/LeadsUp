@@ -54,7 +54,7 @@ const NasabahList = ({ data, onViewDetail, onAction, startIndex = 0 }) => {
     let cleaned = telepon.toString().replace(/\D/g, '');
     if (cleaned.startsWith('0')) cleaned = '62' + cleaned.slice(1);
     else if (cleaned.startsWith('8')) cleaned = '62' + cleaned;
-    const message = `Halo Bpk/Ibu ${nama}, saya dari Bank BCA. Kami memiliki penawaran produk perbankan yang mungkin sesuai dengan kebutuhan Bapak/Ibu. Apakah berkenan jika saya menjelaskan lebih lanjut? Terima kasih.`;
+    const message = `Halo Bpk/Ibu ${nama}, saya dari Tim LeadsUp. Kami memiliki penawaran produk perbankan yang mungkin sesuai dengan kebutuhan Bapak/Ibu. Apakah berkenan jika saya menjelaskan lebih lanjut? Terima kasih.`;
     const url = `https://wa.me/${cleaned}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank');
   };
