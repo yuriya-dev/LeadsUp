@@ -1,146 +1,253 @@
 # Local Development Setup Guide 🛠
 
-This guide walks you through setting up the Bank Marketing Prediction App for local development.
+Panduan ini menjelaskan langkah-langkah untuk menyiapkan **Bank Marketing Prediction App (Fullstack)** pada lingkungan **local development**.
+
+---
 
 ## Prerequisites
 
-- Node.js 18+
-- Python 3.8+
-- Docker & Docker Compose
-- Git
-- Supabase account (or PostgreSQL for local development)
+Pastikan perangkat Anda telah memiliki:
 
-## Step 1: Environment Setup
+* **Node.js** v18+
+* **Python** v3.9+
+* **Git**
+* **Supabase Account** (Database & Authentication)
+* **Redis** (Local instance atau Upstash Cloud)
 
-### Backend Configuration
+### Redis per OS
 
-1. Create Supabase project:
-   - Visit [Supabase](https://supabase.com)
-   - Create new project
-   - Copy database connection string
-   - Copy JWT secret
+* **Windows**: Memurai atau Docker
+* **Mac/Linux**: `redis-server`
 
-2. Configure environment:
-   ```bash
-   cd backend
-   cp .env.example .env
-   ```
+---
 
-   Update `.env` with:
-   ```
-   PORT=3000
-   NODE_ENV=development
-   DATABASE_URL=your_supabase_connection_string
-   JWT_SECRET=your_jwt_secret
-   CORS_ORIGIN=http://localhost:5173
-   ```
+## Step 1: Database Setup (Supabase)
 
-### Frontend Configuration
+1. Buat project baru di **Supabase**.
+2. Masuk ke **SQL Editor** dan jalankan script SQL untuk membuat tabel:
 
-1. Set up environment:
-   ```bash
-   cd frontend
-   cp .env.example .env
-   ```
+   * `public.users` (terhubung ke Auth)
+   * `public.leads`
+   * `public.credits`
+   * `public.audit_logs`
+   * `public.announcements`
+   * `public.campaigns`
+3. Masuk ke **Project Settings → API**, lalu salin:
 
-   Update `.env` with:
-   ```
-   VITE_API_URL=http://localhost:3000
-   VITE_SUPABASE_URL=your_supabase_project_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-   ```
+   * **Project URL**
+   * **anon public key**
+   * **service_role secret** ⚠️ *Simpan dengan aman (digunakan Backend)*
 
-### ML Service Setup
+---
 
-1. Install Python dependencies:
-   ```bash
-   cd ml
-   python -m venv venv
-   source venv/bin/activate  # or `venv\Scripts\activate` on Windows
-   pip install -r requirements.txt
-   ```
+## Step 2: Backend Setup
 
-2. Train the model:
-   ```bash
-   jupyter notebook bank_marketing.ipynb
-   ```
-   Run all cells to train and save the model.
+Masuk ke folder backend:
 
-## Step 2: Local Development
+```bash
+cd backend
+npm install
+```
 
-### Using Docker (Recommended)
+Buat file `.env`:
 
-1. Start all services:
-   ```bash
-   docker-compose up
-   ```
+```bash
+cp .env.example .env
+```
 
-2. Access:
-   - Frontend: http://localhost:5173
-   - Backend: http://localhost:3000
-   - API Docs: http://localhost:3000/api-docs
+Konfigurasi `.env`:
 
-### Manual Development
+```env
+PORT=5000
 
-1. Start backend:
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
+# Supabase Configuration
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_KEY=your_supabase_service_role_key  # WAJIB Service Role (Admin Actions)
+JWT_SECRET=your_supabase_jwt_secret          # Project Settings > API
 
-2. Start frontend:
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
+# Redis Configuration
+REDIS_URL=redis://127.0.0.1:6379
 
-## Database Setup
+# ML Service URL
+ML_API_URL=http://localhost:8000
+```
 
-### Using Supabase
+Jalankan backend:
 
-1. Run migrations:
-   ```bash
-   cd backend
-   npm run migrate
-   ```
+```bash
+npm run dev
+```
 
-2. Seed database:
-   ```bash
-   npm run seed
-   ```
+Backend akan berjalan di:
 
-### Local PostgreSQL (Alternative)
+```
+http://localhost:5000
+```
 
-1. Update `.env`:
-   ```
-   DATABASE_URL=postgresql://postgres:password@localhost:5432/bank_marketing
-   ```
+---
 
-2. Start PostgreSQL:
-   ```bash
-   docker-compose up db
-   ```
+## Step 3: Machine Learning Service Setup
 
-3. Run setup:
-   ```bash
-   npm run setup:local
-   ```
+Masuk ke folder ML:
+
+```bash
+cd ml
+```
+
+Buat virtual environment (opsional, disarankan):
+
+```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+
+# Mac/Linux
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+Jalankan ML API:
+
+```bash
+# Pastikan berada di folder yang berisi main.py
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+```
+
+ML API akan berjalan di:
+
+```
+http://localhost:8000
+```
+
+---
+
+## Step 4: Frontend Setup
+
+Masuk ke folder frontend:
+
+```bash
+cd frontend
+npm install
+```
+
+Buat file `.env`:
+
+```bash
+cp .env.example .env
+```
+
+Konfigurasi `.env`:
+
+```env
+# Backend Local
+VITE_API_BASE_URL=http://localhost:5000/api
+
+# Supabase Client (Auth)
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_KEY=your_supabase_anon_key
+```
+
+Jalankan frontend:
+
+```bash
+npm run dev
+```
+
+Aplikasi akan berjalan di:
+
+```
+http://localhost:5173
+```
+
+---
+
+## Step 5: Redis Setup (Caching)
+
+Untuk mengaktifkan caching:
+
+### Windows
+
+Gunakan **Memurai (Developer Edition)** atau Docker:
+
+```bash
+docker run --name redis -p 6379:6379 -d redis
+```
+
+### Mac / Linux
+
+```bash
+brew install redis
+# atau
+sudo apt-get install redis-server
+```
+
+> **Catatan:** Backend tetap dapat berjalan tanpa Redis (*Safe Mode*), namun fitur caching akan nonaktif.
+
+---
 
 ## Troubleshooting
 
-### Common Issues
+### CORS Error di Frontend
 
-1. CORS errors:
-   - Verify CORS_ORIGIN in backend .env
-   - Check frontend API URL configuration
+* Pastikan `backend/server.js` mengizinkan:
 
-2. Database connection:
-   - Verify DATABASE_URL format
-   - Check Supabase IP allowlist
-   - Test connection: `npm run db:test`
+  * `http://localhost:5173`
+* Restart backend setelah perubahan.
 
-3. Docker issues:
-   - Clear containers: `docker-compose down -v`
-   - Rebuild: `docker-compose up --build`
+### Supabase 401 / 403 Error
+
+* Pastikan key yang digunakan benar:
+
+  * **Frontend** → ANON KEY
+  * **Backend** → SERVICE ROLE KEY
+
+### Redis Connection Refused
+
+* Pastikan Redis berjalan di port `6379`
+* Periksa `REDIS_URL` di `.env` backend
+
+### ML API 404
+
+* Pastikan `ML_API_URL` **tanpa trailing slash**
+
+  * Benar: `http://localhost:8000`
+  * Salah: `http://localhost:8000/`
+
+---
+
+## Deployment Guide
+
+### Frontend (Vercel)
+
+* Root Directory: `frontend`
+* Set Environment Variables (`VITE_*`)
+* Pastikan `vercel.json` menangani rewrite ke `/index.html` (SPA)
+
+### Backend (Render)
+
+* Type: Web Service
+* Root Directory: `backend`
+* Environment Variables:
+
+  * `SUPABASE_URL`
+  * `SUPABASE_KEY` (Service Role)
+  * `REDIS_URL`
+  * `ML_API_URL`
+* Start Command:
+
+```bash
+node server.js
+```
+
+### ML Service (Render)
+
+* Type: Web Service
+* Root Directory: `ml`
+* Runtime: **Docker**
+* Pastikan `Dockerfile` mengekspose port menggunakan `$PORT`

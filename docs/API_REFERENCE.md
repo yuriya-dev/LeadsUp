@@ -1,218 +1,292 @@
-# API Reference 📚
+# 📚 API Reference
 
-Base URL: `https://api.bankmarketing.com` (production) or `http://localhost:5000` (development)
+### Base URL
 
-## Authentication
+- **Production**: `https://a25-cs075-predictive-lead-scoring-portal.onrender.com/api`
+- **Development**: `http://localhost:5000/api`
 
-### POST /api/auth/login
+---
 
-Login with email and password.
+## 🔐 Authentication
 
-Request:
+### POST `/api/auth/login`
+
+Login dengan email dan password untuk mendapatkan **JWT token**.
+
+**Request**
 ```json
 {
-  "email": "user@example.com",
+  "email": "sales@bank.com",
   "password": "securepassword123"
 }
 ```
 
-Response:
+**Response**
 ```json
 {
-  "token": "eyJhbGciOiJ...",
   "user": {
-    "id": "123",
-    "email": "user@example.com",
-    "name": "John Doe"
+    "id": "uuid-string",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "sales@bank.com",
+    "user_metadata": {
+      "role": "sales",
+      "full_name": "Sales Agent"
+    }
+  },
+  "session": {
+    "access_token": "eyJhbGciOiJ...",
+    "token_type": "bearer",
+    "expires_in": 3600,
+    "refresh_token": "..."
   }
 }
 ```
 
-### POST /api/auth/register
+---
 
-Register a new user.
+### POST `/api/auth/register`
 
-Request:
+Registrasi user baru (**Sales Agent**).
+
+**Request**
 ```json
 {
-  "email": "newuser@example.com",
+  "email": "newagent@bank.com",
   "password": "securepassword123",
-  "name": "Jane Doe"
+  "name": "New Agent"
 }
 ```
 
-Response:
+**Response**
 ```json
 {
-  "message": "User registered successfully",
-  "userId": "124"
-}
-```
-
-## Predictions
-
-### POST /api/predict
-
-Get deposit prediction for a customer.
-
-Request:
-```json
-{
-  "age": 41,
-  "job": "entrepreneur",
-  "marital": "married",
-  "education": "tertiary",
-  "default": "no",
-  "balance": 1567,
-  "housing": "yes",
-  "loan": "no",
-  "contact": "cellular",
-  "day": 15,
-  "month": "may",
-  "duration": 307,
-  "campaign": 1,
-  "pdays": 999,
-  "previous": 0,
-  "poutcome": "unknown"
-}
-```
-
-Response:
-```json
-{
-  "prediction": true,
-  "probability": 0.85,
-  "confidence": "high",
-  "features_importance": {
-    "age": 0.15,
-    "balance": 0.25,
-    "duration": 0.35,
-    "campaign": 0.25
+  "message": "User berhasil dibuat",
+  "user": {
+    "id": "uuid-string",
+    "email": "newagent@bank.com",
+    "user_metadata": {
+      "full_name": "New Agent",
+      "role": "sales"
+    }
   }
 }
 ```
 
-### GET /api/predictions
+---
 
-Get all predictions with pagination.
+## 📇 Leads Management
 
-Query parameters:
-- page (default: 1)
-- limit (default: 10)
-- sort (default: -createdAt)
+### GET `/api/leads`
 
-Response:
+Mengambil seluruh lead aktif.
+- **Sales**: hanya lead miliknya
+- **Admin**: semua lead
+
+**Response**
 ```json
-{
-  "predictions": [{
-    "id": "pred_123",
-    "customerId": "cust_456",
-    "probability": 0.85,
-    "createdAt": "2025-11-09T10:00:00Z",
-    "actualOutcome": null
-  }],
-  "total": 150,
-  "page": 1,
-  "limit": 10
-}
-```
-
-## Customers
-
-### GET /api/customers
-
-Get all customers with pagination and filtering.
-
-Query parameters:
-- page (default: 1)
-- limit (default: 10)
-- sort (default: -createdAt)
-- filter[field] (optional filtering)
-
-Response:
-```json
-{
-  "customers": [{
-    "id": "cust_456",
-    "age": 41,
-    "job": "entrepreneur",
-    "balance": 1567,
-    "predictions": [{
-      "id": "pred_123",
-      "probability": 0.85,
-      "createdAt": "2025-11-09T10:00:00Z"
-    }]
-  }],
-  "total": 1000,
-  "page": 1,
-  "limit": 10
-}
-```
-
-### GET /api/customers/:id
-
-Get customer details by ID.
-
-Response:
-```json
-{
-  "id": "cust_456",
-  "age": 41,
-  "job": "entrepreneur",
-  "marital": "married",
-  "education": "tertiary",
-  "balance": 1567,
-  "predictions": [{
-    "id": "pred_123",
-    "probability": 0.85,
-    "createdAt": "2025-11-09T10:00:00Z"
-  }],
-  "stats": {
-    "totalPredictions": 5,
-    "averageProbability": 0.75,
-    "lastContact": "2025-11-08T10:00:00Z"
+[
+  {
+    "id": "uuid-string",
+    "nama": "Budi Santoso",
+    "telepon": "08123456789",
+    "pekerjaan": "entrepreneur",
+    "prioritas": "high",
+    "probabilitas_ml": 85,
+    "status_kontak": "not-contacted",
+    "sales_name": "Sales Agent 1"
   }
-}
+]
 ```
 
-## Health Check
+---
 
-### GET /health
+### GET `/api/leads/:id`
 
-Get API health status.
+Mengambil detail satu lead.
 
-Response:
+**Response**
 ```json
 {
-  "status": "healthy",
-  "timestamp": "2025-11-09T10:00:00Z",
-  "version": "1.0.0",
-  "services": {
-    "database": "connected",
-    "mlModel": "loaded"
-  }
+  "id": "uuid-string",
+  "nama": "Budi Santoso",
+  "telepon": "08123456789",
+  "pekerjaan": "entrepreneur",
+  "prioritas": "high",
+  "probabilitas_ml": 85,
+  "status_kontak": "not-contacted",
+  "domisili": "Jakarta",
+  "saldo": 5000000
 }
 ```
 
-## Error Responses
+---
 
+### POST `/api/leads/import`
+
+Import leads secara massal (CSV) dengan **ML Scoring otomatis**.
+
+**Request**
 ```json
 {
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Invalid input parameters",
-    "details": [{
-      "field": "age",
-      "message": "Age must be a positive number"
-    }]
-  }
+  "leads": [
+    {
+      "nama": "Siti Aminah",
+      "telepon": "08198765432",
+      "umur": 30,
+      "pekerjaan": "technician",
+      "status_pernikahan": "single",
+      "domisili": "Jakarta",
+      "saldo": 5000000
+    }
+  ]
 }
 ```
 
-Common error codes:
-- 400: Bad Request
-- 401: Unauthorized
-- 403: Forbidden
-- 404: Not Found
-- 422: Validation Error
-- 500: Internal Server Error
+**Response**
+```json
+{
+  "message": "Berhasil mengimport 1 leads dengan ML scoring.",
+  "count": 1
+}
+```
+
+---
+
+### POST `/api/leads/assign` _(Admin Only)_
+
+Assign lead ke sales tertentu.
+
+**Request**
+```json
+{
+  "leadIds": ["uuid-1", "uuid-2"],
+  "salesId": "uuid-sales-agent"
+}
+```
+
+---
+
+### POST `/api/leads/auto-distribute` _(Admin Only)_
+
+Distribusi otomatis lead *Unassigned* dengan **Round Robin**.
+
+---
+
+### PATCH `/api/leads/:id`
+
+Update data lead.
+
+---
+
+### PATCH `/api/leads/:id/archive`
+
+Arsipkan lead.
+
+---
+
+### GET `/api/leads/archived`
+
+Ambil seluruh lead terarsip.
+
+---
+
+### DELETE `/api/leads/:id`
+
+Hapus lead secara permanen.
+
+---
+
+## 💳 Credit Applications
+
+### GET `/api/credits`
+
+Riwayat pengajuan kredit.
+
+---
+
+### POST `/api/credits`
+
+Ajukan kredit baru.
+
+---
+
+### PATCH `/api/credits/:id/status` _(Admin Only)_
+
+Setujui atau tolak pengajuan kredit.
+
+Status:
+- `approved`
+- `rejected`
+
+---
+
+## 👥 User Management _(Admin Only)_
+
+- `GET /api/users`
+- `POST /api/users`
+- `PATCH /api/users/:id`
+- `DELETE /api/users/:id`
+
+---
+
+## 📊 Analytics & Reports _(Admin Only)_
+
+- `GET /api/admin/stats`
+- `GET /api/admin/performance`
+- `GET /api/admin/audit-logs`
+- `DELETE /api/admin/audit-logs`
+
+---
+
+## 📢 Announcements & Broadcast
+
+- `GET /api/announcements`
+- `POST /api/admin/announcements`
+- `PATCH /api/admin/announcements/:id`
+- `DELETE /api/admin/announcements/:id`
+- `POST /api/admin/broadcast`
+
+---
+
+## 🤖 Machine Learning API
+
+**Base URL**: `ML_API_URL`
+
+### POST `/predict`
+
+Prediksi kemungkinan deposit nasabah.
+
+---
+
+### GET `/health`
+
+Health check ML API.
+
+---
+
+### GET `/features`
+
+Daftar fitur yang dibutuhkan model.
+
+---
+
+## ❌ Error Handling
+
+**Format Standar**
+```json
+{
+  "message": "Deskripsi error yang user-friendly"
+}
+```
+
+**HTTP Status Code Umum**
+
+- `200` – Success
+- `201` – Created
+- `400` – Bad Request
+- `401` – Unauthorized
+- `403` – Forbidden
+- `404` – Not Found
+- `500` – Internal Server Error
+
