@@ -16,8 +16,8 @@ Login dengan email dan password untuk mendapatkan **JWT token**.
 **Request**
 ```json
 {
-  "email": "sales@bank.com",
-  "password": "securepassword123"
+  "email": "sales@gmail.com",
+  "password": "123456"
 }
 ```
 
@@ -28,7 +28,7 @@ Login dengan email dan password untuk mendapatkan **JWT token**.
     "id": "uuid-string",
     "aud": "authenticated",
     "role": "authenticated",
-    "email": "sales@bank.com",
+    "email": "sales@gmail.com",
     "user_metadata": {
       "role": "sales",
       "full_name": "Sales Agent"
@@ -52,8 +52,8 @@ Registrasi user baru (**Sales Agent**).
 **Request**
 ```json
 {
-  "email": "newagent@bank.com",
-  "password": "securepassword123",
+  "email": "sales@gmail.com",
+  "password": "123456",
   "name": "New Agent"
 }
 ```
@@ -64,7 +64,7 @@ Registrasi user baru (**Sales Agent**).
   "message": "User berhasil dibuat",
   "user": {
     "id": "uuid-string",
-    "email": "newagent@bank.com",
+    "email": "sales@gmail.com",
     "user_metadata": {
       "full_name": "New Agent",
       "role": "sales"

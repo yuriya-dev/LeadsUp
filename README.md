@@ -114,6 +114,24 @@ project-root/
 
 ---
 
+## 🔐 Demo Accounts (Untuk Testing)
+
+Gunakan akun berikut untuk mencoba fitur aplikasi sesuai dengan role masing-masing:
+
+👑 Admin
+
+Email: admin@gmail.com
+
+Password: 123456
+
+💼 Sales Agent
+
+Email: sales@gmail.com
+
+Password: 123456
+
+---
+
 ### 1. Clone Repository
 
 ```bash
