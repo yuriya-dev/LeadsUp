@@ -176,6 +176,14 @@ The prediction model is trained on the UCI Bank Marketing dataset using scikit-l
 
 ---
 
+
+## 🤖 Model AI / ML
+
+Akses model, dataset, dan artefak terkait di Google Drive:
+[Model AI / ML - Google Drive](https://drive.google.com/drive/folders/1CRbclT_jmh2ZXKa4e_Q5mcT32zB2lgj0?usp=sharing)
+
+---
+
 ## 📝 License
 
 MIT License - feel free to use this project for learning or commercial purposes.
