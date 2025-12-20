@@ -42,42 +42,43 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
   const parseCSV = (text) => {
     const lines = text.split('\n');
     const headers = lines[0].split(',').map(h => h.trim().replace(/"/g, '')); 
-    const result = [];
     
-    // ML feature column mappings (exact match for ML API)
-    const mlFeatureColumns = [
+    // Define expected headers (must match template exactly)
+    const expectedHeaders = [
+      // Demographic columns (10 fields)
+      'nama', 'telepon', 'pekerjaan', 'sektor_industri', 'domisili', 
+      'umur', 'jenis_kelamin', 'status_pernikahan', 'status_kontak', 'saldo',
+      // ML feature columns (19 fields)
       'age', 'job', 'marital', 'education', 'default', 'housing', 'loan',
       'contact', 'month', 'day_of_week', 'campaign', 'pdays', 'previous',
       'poutcome', 'emp.var.rate', 'cons.price.idx', 'cons.conf.idx', 
       'euribor3m', 'nr.employed'
     ];
     
+    // Validate headers match exactly
+    if (headers.length !== expectedHeaders.length) {
+      throw new Error(`Header tidak valid. Diharapkan ${expectedHeaders.length} kolom, tetapi ditemukan ${headers.length} kolom. Silakan gunakan template CSV yang benar.`);
+    }
+    
+    // Check each header matches expected
+    for (let i = 0; i < expectedHeaders.length; i++) {
+      if (headers[i] !== expectedHeaders[i]) {
+        throw new Error(`Header tidak sesuai di kolom ${i + 1}. Diharapkan "${expectedHeaders[i]}", tetapi ditemukan "${headers[i]}". Silakan gunakan template CSV yang benar.`);
+      }
+    }
+    
+    const result = [];
+    
     for (let i = 1; i < lines.length; i++) {
       if (!lines[i].trim()) continue; 
       const obj = {};
       const currentline = lines[i].split(',');
       
+      // Map each column by index since headers are validated
       for (let j = 0; j < headers.length; j++) {
         const header = headers[j];
-        const headerLower = header.toLowerCase();
         let val = currentline[j] ? currentline[j].trim().replace(/"/g, '') : '';
-        
-        // Demographic data mapping - consistent with database column names
-        if (headerLower === 'nama') obj['nama'] = val;
-        else if (headerLower === 'telepon' || headerLower === 'telpon' || headerLower.includes('nomor')) obj['telepon'] = val;
-        else if (headerLower === 'pekerjaan') obj['pekerjaan'] = val;
-        else if (headerLower === 'domisili' || headerLower.includes('kota')) obj['domisili'] = val;
-        else if (headerLower === 'umur') obj['umur'] = val;
-        else if (headerLower === 'jenis_kelamin' || headerLower.includes('gender')) obj['jenis_kelamin'] = val;
-        else if (headerLower === 'sektor_industri' || headerLower.includes('sektor')) obj['sektor_industri'] = val;
-        else if (headerLower === 'status_pernikahan' || headerLower.includes('nikah')) obj['status_pernikahan'] = val;
-        else if (headerLower === 'status_kontak') obj['status_kontak'] = val;
-        else if (headerLower === 'saldo' || headerLower.includes('balance')) obj['saldo'] = val;
-        
-        // ML feature columns (exact match for ML API)
-        else if (mlFeatureColumns.includes(header)) {
-          obj[header] = val;
-        }
+        obj[header] = val;
       }
       result.push(obj);
     }

@@ -231,8 +231,11 @@ const leadsController = {
           probabilitas_ml: mlResult.probabilitas_ml,
           prioritas: mlResult.prioritas,
           
-          // System fields - status_kontak dari CSV atau default
-          status_kontak: demographicData.status_kontak,
+          // System fields - always default for new imports
+          // Status and contact fields should only be updated when sales takes action
+          status_kontak: 'not-contacted',
+          terakhir_kontak: null,
+          jam_terakhir_kontak: null,
           assigned_to: null,
           is_archived: false,
           created_at: new Date().toISOString(),

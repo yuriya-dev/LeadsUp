@@ -22,7 +22,10 @@ export const AuthProvider = ({ children }) => {
           setLoading(false);
         }
       } catch (err) {
-        if (mounted) setLoading(false);
+        console.error('Session error:', err);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 
@@ -32,7 +35,6 @@ export const AuthProvider = ({ children }) => {
       if (mounted) {
         setSession(session);
         setUser(session?.user ?? null);
-        setLoading(false);
       }
     });
 
@@ -45,6 +47,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+    // Immediately update state after successful login to speed up redirect
+    setSession(data.session);
+    setUser(data.user);
     return data;
   };
 
