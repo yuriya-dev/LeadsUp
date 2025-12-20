@@ -68,7 +68,7 @@ const adminController = {
         // Query Leads dasar
         let leadsQuery = supabase
             .from('leads')
-            .select('id, assigned_to, status_kontak, ketertarikan, saldo, created_at')
+            .select('id, assigned_to, status_kontak, ketertarikan, created_at')
             .not('assigned_to', 'is', null);
 
         // Terapkan Filter Tanggal jika parameter ada
@@ -89,19 +89,38 @@ const adminController = {
 
         if (leadsError) throw leadsError;
 
+        // Query Credits untuk menghitung potential revenue dari pengajuan kredit yang approved
+        let creditsQuery = supabase
+            .from('credits')
+            .select('user_id, jumlah_pengajuan, status, created_at');
+
+        // Terapkan Filter Tanggal yang sama untuk credits
+        if (month && year) {
+            const startDate = new Date(year, month - 1, 1).toISOString();
+            const endDate = new Date(year, month, 0, 23, 59, 59, 999).toISOString();
+            
+            creditsQuery = creditsQuery
+                .gte('created_at', startDate)
+                .lte('created_at', endDate);
+        }
+
+        const { data: credits, error: creditsError } = await creditsQuery;
+
+        if (creditsError) throw creditsError;
+
         const performanceData = sales.map(user => {
             const userLeads = leads.filter(l => l.assigned_to === user.id);
             
             const totalAssigned = userLeads.length;
             const totalContacted = userLeads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
-            const totalConverted = userLeads.filter(l => l.ketertarikan === 'tertarik').length;
+            const totalInterested = userLeads.filter(l => l.ketertarikan === 'tertarik').length;
             
-            const potentialRevenue = userLeads
-                .filter(l => l.ketertarikan === 'tertarik')
-                .reduce((sum, l) => sum + (l.saldo || 0), 0);
+            // Calculate potential revenue from approved credits only
+            const userCredits = credits.filter(c => c.user_id === user.id && c.status === 'approved');
+            const potentialRevenue = userCredits.reduce((sum, c) => sum + (c.jumlah_pengajuan || 0), 0);
 
             const conversionRate = totalContacted > 0 
-                ? ((totalConverted / totalContacted) * 100).toFixed(0) 
+                ? ((totalInterested / totalContacted) * 100).toFixed(0) 
                 : 0;
 
             return {
@@ -110,14 +129,14 @@ const adminController = {
                 email: user.email,
                 leads_assigned: totalAssigned,
                 leads_contacted: totalContacted,
-                leads_converted: totalConverted,
+                leads_interested: totalInterested, // Added: interested count
                 conversion_rate: parseFloat(conversionRate),
                 potential_revenue: potentialRevenue
             };
         });
 
-        // Urutkan berdasarkan Revenue
-        performanceData.sort((a, b) => b.potential_revenue - a.potential_revenue);
+        // Changed: Sort by interested count (top performer = most interested customers)
+        performanceData.sort((a, b) => b.leads_interested - a.leads_interested);
 
         res.json(performanceData);
     } catch (error) {

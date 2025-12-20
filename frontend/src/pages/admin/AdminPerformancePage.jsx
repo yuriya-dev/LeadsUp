@@ -54,7 +54,7 @@ const AdminPerformancePage = () => {
     doc.text(`Periode: ${monthNames[selectedMonth]} ${selectedYear}`, pageWidth / 2, 28, { align: 'center' });
     doc.text(`Dicetak pada: ${new Date().toLocaleDateString('id-ID')}`, pageWidth / 2, 34, { align: 'center' });
 
-    const tableColumn = ["Nama Sales", "Assigned", "Dihubungi", "Tertarik", "Konversi (%)", "Potensi Revenue"];
+    const tableColumn = ["Nama Sales", "Assigned", "Dihubungi", "Tertarik", "Konversi (%)", "Pinjaman Disetujui"];
     const tableRows = performanceData.map(item => [
       item.name,
       item.leads_assigned,
@@ -140,7 +140,7 @@ const AdminPerformancePage = () => {
                   </div>
                   <p className="text-3xl font-bold mt-2 truncate">{topSales ? topSales.name : '-'}</p>
                   <p className="text-sm opacity-90 mt-1">
-                      {topSales ? `Rp ${topSales.potential_revenue.toLocaleString('id-ID')}` : 'Belum ada data'}
+                      {topSales ? `${topSales.leads_interested} Nasabah Tertarik` : 'Belum ada data'}
                   </p>
               </div>
               <Trophy className="absolute -right-4 -bottom-4 w-32 h-32 text-white/10 rotate-12" />
@@ -150,10 +150,10 @@ const AdminPerformancePage = () => {
           <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 shadow-sm transition-colors">
               <div className="flex items-center gap-3 mb-2">
                   <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg"><TrendingUp className="w-6 h-6 text-emerald-600 dark:text-emerald-400" /></div>
-                  <h3 className="font-bold text-slate-700 dark:text-slate-200">Potensi Revenue</h3>
+                  <h3 className="font-bold text-slate-700 dark:text-slate-200">Pinjaman Disetujui</h3>
               </div>
               <p className="text-2xl font-bold text-slate-900 dark:text-white mt-2">Rp {totalRevenue.toLocaleString('id-ID')}</p>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Akumulasi pendapatan potensial</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Total kredit yang disetujui</p>
           </div>
 
           {/* Rata-rata Konversi */}
@@ -214,7 +214,7 @@ const AdminPerformancePage = () => {
                           <th className="px-6 py-4 text-center">Dihubungi</th>
                           <th className="px-6 py-4 text-center">Tertarik</th>
                           <th className="px-6 py-4 text-center">Konversi</th>
-                          <th className="px-6 py-4 text-right">Potensi Revenue</th>
+                          <th className="px-6 py-4 text-right">Pinjaman Disetujui</th>
                       </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
