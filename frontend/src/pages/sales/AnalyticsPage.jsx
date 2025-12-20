@@ -98,10 +98,16 @@ const AnalyticsPage = () => {
           if (isInterested) currentMonthStats.interested++;
           else if (interest === 'tidak-tertarik') currentMonthStats.not_interested++;
           
-          // Track status for pie chart (mutually exclusive)
-          if (status === 'follow-up') {
+          // Track status for pie chart (mutually exclusive categories for business clarity)
+          // Priority order: interested > follow-up > not-contacted
+          // This ensures each lead appears in exactly one category
+          if (isInterested) {
+              // Interested leads (regardless of contact status) - already counted
+          } else if (status === 'follow-up') {
+              // Needs follow-up but not interested yet
               currentMonthStats.followUp++;
-          } else if (status === 'not-contacted' || !status) {
+          } else {
+              // Not contacted yet (includes 'not-contacted', 'contacted' without interest, and null)
               currentMonthStats.notContacted++;
           }
       }
