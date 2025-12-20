@@ -19,11 +19,13 @@ export const AuthProvider = ({ children }) => {
         if (mounted) {
           setSession(session);
           setUser(session?.user ?? null);
+          setLoading(false);
         }
       } catch (err) {
         console.error('Session error:', err);
-      } finally {
-        if (mounted) setLoading(false);
+        if (mounted) {
+          setLoading(false);
+        }
       }
     };
 

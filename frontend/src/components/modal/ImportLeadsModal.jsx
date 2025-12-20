@@ -57,13 +57,13 @@ const ImportLeadsModal = ({ isOpen, onClose, onSaveSuccess }) => {
     
     // Validate headers match exactly
     if (headers.length !== expectedHeaders.length) {
-      throw new Error(`Header tidak valid. Expected ${expectedHeaders.length} kolom, tetapi ditemukan ${headers.length} kolom. Silakan gunakan template CSV yang benar.`);
+      throw new Error(`Header tidak valid. Diharapkan ${expectedHeaders.length} kolom, tetapi ditemukan ${headers.length} kolom. Silakan gunakan template CSV yang benar.`);
     }
     
     // Check each header matches expected
     for (let i = 0; i < expectedHeaders.length; i++) {
       if (headers[i] !== expectedHeaders[i]) {
-        throw new Error(`Header tidak sesuai di kolom ${i + 1}. Expected "${expectedHeaders[i]}", tetapi ditemukan "${headers[i]}". Silakan gunakan template CSV yang benar.`);
+        throw new Error(`Header tidak sesuai di kolom ${i + 1}. Diharapkan "${expectedHeaders[i]}", tetapi ditemukan "${headers[i]}". Silakan gunakan template CSV yang benar.`);
       }
     }
     

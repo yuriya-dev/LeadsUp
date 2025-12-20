@@ -58,8 +58,8 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
       // Only update contact tracking fields when status changes to contacted or follow-up
       if (formData.statusKontak === 'contacted' || formData.statusKontak === 'follow-up') {
         const now = new Date();
-        payload.terakhir_kontak = now.toISOString().split('T')[0]; // YYYY-MM-DD format
-        payload.jam_terakhir_kontak = now.toISOString().split('T')[1].split('.')[0]; // HH:MM:SS format
+        payload.terakhir_kontak = now.toISOString().substring(0, 10); // YYYY-MM-DD format
+        payload.jam_terakhir_kontak = now.toTimeString().substring(0, 8); // HH:MM:SS format
       }
 
       if (formData.ketertarikan === 'tidak-tertarik' && formData.alasanTidakTertarik) {
