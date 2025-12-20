@@ -98,9 +98,12 @@ const AnalyticsPage = () => {
           if (isInterested) currentMonthStats.interested++;
           else if (interest === 'tidak-tertarik') currentMonthStats.not_interested++;
           
-          // Track follow-up and not-contacted separately
-          if (status === 'follow-up') currentMonthStats.followUp++;
-          if (status === 'not-contacted' || !status) currentMonthStats.notContacted++;
+          // Track status for pie chart (mutually exclusive)
+          if (status === 'follow-up') {
+              currentMonthStats.followUp++;
+          } else if (status === 'not-contacted' || !status) {
+              currentMonthStats.notContacted++;
+          }
       }
 
       // 3. Data Bulan Sebelumnya (Untuk Growth Nasabah Aktif/Tertarik)

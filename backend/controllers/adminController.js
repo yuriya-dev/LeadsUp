@@ -108,6 +108,17 @@ const adminController = {
 
         if (creditsError) throw creditsError;
 
+        // Pre-group credits by user_id for O(n) lookup instead of O(n*m)
+        const creditsByUser = {};
+        credits.forEach(credit => {
+            if (credit.status === 'approved') {
+                if (!creditsByUser[credit.user_id]) {
+                    creditsByUser[credit.user_id] = [];
+                }
+                creditsByUser[credit.user_id].push(credit);
+            }
+        });
+
         const performanceData = sales.map(user => {
             const userLeads = leads.filter(l => l.assigned_to === user.id);
             
@@ -115,8 +126,8 @@ const adminController = {
             const totalContacted = userLeads.filter(l => ['contacted', 'follow-up'].includes(l.status_kontak)).length;
             const totalInterested = userLeads.filter(l => l.ketertarikan === 'tertarik').length;
             
-            // Calculate potential revenue from approved credits only
-            const userCredits = credits.filter(c => c.user_id === user.id && c.status === 'approved');
+            // Calculate potential revenue from approved credits using pre-grouped data
+            const userCredits = creditsByUser[user.id] || [];
             const potentialRevenue = userCredits.reduce((sum, c) => sum + (c.jumlah_pengajuan || 0), 0);
 
             const conversionRate = totalContacted > 0 
