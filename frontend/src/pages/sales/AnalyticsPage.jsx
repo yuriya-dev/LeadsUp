@@ -47,14 +47,15 @@ const AnalyticsPage = () => {
         contacted: 0,
         interested: 0,
         not_interested: 0,
-        no_response: 0,
+        followUp: 0,
+        notContacted: 0,
         professionStats: {} // Profesi bulan ini (yg dikontak)
     };
 
     // Variabel untuk Top 5 Profesi Tahunan (Yang sudah dikontak)
     const yearlyProfessionStats = {};
 
-    let prevMonthTotal = 0;
+    let prevMonthInterested = 0; // Changed: track interested from previous month
 
     leadsData.forEach(lead => {
       const date = new Date(lead.created_at);
@@ -96,13 +97,25 @@ const AnalyticsPage = () => {
           
           if (isInterested) currentMonthStats.interested++;
           else if (interest === 'tidak-tertarik') currentMonthStats.not_interested++;
-          else currentMonthStats.no_response++;
+          
+          // Track status for pie chart (mutually exclusive categories for business clarity)
+          // Priority order: interested > follow-up > not-contacted
+          // This ensures each lead appears in exactly one category
+          if (isInterested) {
+              // Interested leads (regardless of contact status) - already counted
+          } else if (status === 'follow-up') {
+              // Needs follow-up but not interested yet
+              currentMonthStats.followUp++;
+          } else {
+              // Not contacted yet (includes 'not-contacted', 'contacted' without interest, and null)
+              currentMonthStats.notContacted++;
+          }
       }
 
-      // 3. Data Bulan Sebelumnya (Untuk Growth Leads Masuk)
+      // 3. Data Bulan Sebelumnya (Untuk Growth Nasabah Aktif/Tertarik)
       const prevDate = new Date(selectedYear, selectedMonth - 1);
       if (leadYear === prevDate.getFullYear() && leadMonth === prevDate.getMonth()) {
-          prevMonthTotal++;
+          if (isInterested) prevMonthInterested++; // Changed: count interested only
       }
     });
 
@@ -127,11 +140,12 @@ const AnalyticsPage = () => {
         ? ((currentMonthStats.interested / currentMonthStats.contacted) * 100).toFixed(1) 
         : '0.0';
 
+    // Changed: Calculate growth based on interested customers
     let growthRate = 0;
-    if (prevMonthTotal > 0) {
-        growthRate = ((currentMonthStats.total - prevMonthTotal) / prevMonthTotal) * 100;
-    } else if (currentMonthStats.total > 0) {
-        growthRate = 100;
+    if (prevMonthInterested > 0) {
+        growthRate = ((currentMonthStats.interested - prevMonthInterested) / prevMonthInterested) * 100;
+    } else if (currentMonthStats.interested > 0) {
+        growthRate = 100; // 100% growth if previous month had 0 interested
     }
 
     // Top Segment (Bulan Ini)
@@ -139,10 +153,11 @@ const AnalyticsPage = () => {
       .sort((a, b) => b[1] - a[1]);
     const topSegmentName = sortedMonthlyProfessions.length > 0 ? sortedMonthlyProfessions[0][0] : '-';
 
+    // Changed: Update pie chart to show tertarik, follow-up (perlu follow up), and not-contacted
     const pieChartData = [
       { name: 'Tertarik', value: currentMonthStats.interested, color: '#10B981' }, 
-      { name: 'Tidak Tertarik', value: currentMonthStats.not_interested, color: '#EF4444' }, 
-      { name: 'Belum Respon', value: currentMonthStats.no_response, color: '#9CA3AF' } 
+      { name: 'Perlu Follow Up', value: currentMonthStats.followUp, color: '#F59E0B' }, 
+      { name: 'Belum Dihubungi', value: currentMonthStats.notContacted, color: '#9CA3AF' } 
     ].filter(item => item.value > 0);
 
     return {
@@ -151,7 +166,7 @@ const AnalyticsPage = () => {
       professionChartData,
       pieChartData,
       kpi: {
-          newLeads: currentMonthStats.total, // Leads Baru = Leads yang diupload/masuk bulan ini
+          interestedLeads: currentMonthStats.interested, // Changed: Show interested leads count
           growthRate: growthRate.toFixed(1),
           topSegment: topSegmentName,
           conversionRate: conversionRateKPI,
@@ -162,10 +177,10 @@ const AnalyticsPage = () => {
   }, [leadsData, selectedYear, selectedMonth]);
 
   const kpiData = [
-    { title: `Leads Masuk (${monthNames[selectedMonth]})`, value: analytics.kpi.newLeads, icon: TrendingUp, colorClass: "from-blue-500 to-blue-600" },
+    { title: `Nasabah Aktif (${monthNames[selectedMonth]})`, value: analytics.kpi.interestedLeads, icon: Users, colorClass: "from-blue-500 to-blue-600" },
     { title: "Pertumbuhan (MoM)", value: `${analytics.kpi.growthRate > 0 ? '+' : ''}${analytics.kpi.growthRate}%`, icon: Target, colorClass: analytics.kpi.growthRate >= 0 ? "from-emerald-500 to-emerald-600" : "from-rose-500 to-rose-600" },
-    { title: "Segmen Teratas (Dihubungi)", value: analytics.kpi.topSegment, icon: Briefcase, colorClass: "from-purple-500 to-purple-600" },
-    { title: `Konversi Sales (${monthNames[selectedMonth]})`, value: `${analytics.kpi.conversionRate}%`, icon: Users, colorClass: "from-amber-500 to-amber-600" }
+    { title: `Conversion Rate Bulanan`, value: `${analytics.kpi.conversionRate}%`, icon: TrendingUp, colorClass: "from-purple-500 to-purple-600" },
+    { title: `Total Leads Aktif (${monthNames[selectedMonth]})`, value: analytics.kpi.interestedLeads, icon: Briefcase, colorClass: "from-amber-500 to-amber-600" }
   ];
 
   const handleDownloadReport = () => {
@@ -192,11 +207,10 @@ const AnalyticsPage = () => {
     doc.text("1. Ringkasan Kinerja Bulanan", 14, 50);
 
     const kpiRows = [
-        ["Leads Masuk (Upload/Import)", `${analytics.kpi.newLeads} Nasabah`],
+        ["Nasabah Aktif/Tertarik", `${analytics.kpi.interestedLeads} Nasabah`],
         ["Leads Dihubungi", `${analytics.rawMonthStats.contacted} Nasabah`],
-        ["Leads Tertarik (Closing)", `${analytics.rawMonthStats.interested} Nasabah`],
         ["Conversion Rate", `${analytics.kpi.conversionRate}%`],
-        ["Segmen Profesi Terbanyak (Dihubungi)", analytics.kpi.topSegment],
+        ["Pertumbuhan (MoM)", `${analytics.kpi.growthRate}%`],
     ];
 
     autoTable(doc, {
