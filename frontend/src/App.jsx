@@ -39,13 +39,12 @@ const FullScreenLoader = () => (
 // 1. Sales Route (KHUSUS SALES)
 const SalesRoute = ({ children }) => {
   const { user, loading } = useAuth();
+  
   if (loading) return <FullScreenLoader />;
   if (!user) return <Navigate to="/login" replace />;
 
   const role = user.user_metadata?.role;
-  if (role === 'admin') {
-    return <Navigate to="/admin/dashboard" replace />;
-  }
+  if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
   
   return children;
 };
@@ -53,28 +52,24 @@ const SalesRoute = ({ children }) => {
 // 2. Admin Route
 const AdminRoute = ({ children }) => {
   const { user, loading } = useAuth();
+  
   if (loading) return <FullScreenLoader />;
   if (!user) return <Navigate to="/login" replace />;
   
   const role = user.user_metadata?.role;
-  if (role !== 'admin') {
-    return <Navigate to="/dashboard" replace />;
-  }
+  if (role !== 'admin') return <Navigate to="/dashboard" replace />;
   
   return children;
 };
 
 const PublicRoute = ({ children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <FullScreenLoader />;
   
-  if (user) {
-    const role = user.user_metadata?.role;
-    if (role === 'admin') return <Navigate to="/admin/dashboard" replace />;
-    return <Navigate to="/dashboard" replace />;
-  }
-
-  return children;
+  if (loading) return <FullScreenLoader />;
+  if (!user) return children;
+  
+  const role = user.user_metadata?.role;
+  return <Navigate to={role === 'admin' ? '/admin/dashboard' : '/dashboard'} replace />;
 };
 
 function AppRoutes() {

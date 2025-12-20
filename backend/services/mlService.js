@@ -161,7 +161,10 @@ function extractMlFeatures(csvRow) {
 /**
  * Extract demographic data dari CSV row
  * Data demografis untuk disimpan ke database:
- * [nama, telepon, pekerjaan, sektor_industri, domisili, umur, jenis_kelamin, status_pernikahan, status_kontak, saldo]
+ * [nama, telepon, pekerjaan, sektor_industri, domisili, umur, jenis_kelamin, status_pernikahan, saldo]
+ * 
+ * Note: status_kontak is NOT extracted from CSV - it's always set to 'not-contacted' for new imports
+ * Only sales actions can update status_kontak to 'contacted' or 'follow-up'
  * 
  * Requirements: 1.1
  * 
@@ -178,7 +181,6 @@ function extractDemographicData(csvRow) {
     umur: parseInt(csvRow.umur) || null,
     jenis_kelamin: csvRow.jenis_kelamin || '',
     status_pernikahan: csvRow.status_pernikahan || '',
-    status_kontak: csvRow.status_kontak || 'not-contacted',
     saldo: parseFloat(csvRow.saldo) || 0
   };
 }

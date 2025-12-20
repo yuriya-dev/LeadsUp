@@ -52,8 +52,15 @@ const ActionModal = ({ isOpen, onClose, nasabah, onSaveSuccess }) => {
         status_kontak: formData.statusKontak,
         ketertarikan: formData.ketertarikan,
         catatan: formData.catatan,
-        updated_at: new Date().toISOString() 
+        updated_at: new Date().toISOString()
       };
+      
+      // Only update contact tracking fields when status changes to contacted or follow-up
+      if (formData.statusKontak === 'contacted' || formData.statusKontak === 'follow-up') {
+        const now = new Date();
+        payload.terakhir_kontak = now.toISOString().split('T')[0]; // YYYY-MM-DD format
+        payload.jam_terakhir_kontak = now.toISOString().split('T')[1].split('.')[0]; // HH:MM:SS format
+      }
 
       if (formData.ketertarikan === 'tidak-tertarik' && formData.alasanTidakTertarik) {
           payload.catatan = `[Alasan: ${formData.alasanTidakTertarik}] ${formData.catatan}`;
