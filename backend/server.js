@@ -11,10 +11,12 @@ const initCronJobs = require('./cron/scheduler');
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 const allowedOrigins = [
   'https://a25-cs-075-predictive-lead-scoring.vercel.app', // Domain Vercel Utama
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
 ];
 
 app.use(cors({
